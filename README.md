@@ -50,7 +50,8 @@ only the original bark and blossoms under the thumb change colour.
   (C, C++, C#, x86, ASM, Verilog, Java, Python, Rust), all contrast ≥ 4.5:1.
 - **Gradient bold** — light "berry → purple", dark "soft peach gold → champagne gold", with inline-code /
   nested-math fixes and solid-text fallbacks for print/PDF and forced colors.
-- **Painted sakura scrollbars** — detailed bark, petals and buds; a stationary transparent branch with a locally recoloured scroll-position highlight across editor and sidebar panels.
+- **Painted sakura scrollbars** keep the branch still and recolour the part under the thumb in notes, sidebars, settings and the theme and plugin browsers.
+- **Obsidian 1.16.2 support** extends Oboro's palette to date and time pickers, switches, steppers and footnotes. Callout titles line up with their text in Reading view and Live Preview.
 - **Six-level heading color ladder** + serif heading stack (Lora → Source Han Serif → Songti).
 - **Engineering** — official stylelint rules, version / SVG consistency checks, validated tag-triggered draft releases,
   isolated browser regressions, and mobile background positioning adaptation.
@@ -116,6 +117,8 @@ command palette to hot-reload. Release and marketplace procedures: [docs/mainten
 ## Compatibility
 
 - Minimum Obsidian **1.13.0**.
+- On iPhone and Android 12+ phones, Obsidian's [native interface](https://docs.obsidian.md/themes/native-interface) reads the theme's colours for controls, sheets and the formatting keyboard. The system draws these controls. Wallpaper and glass effects apply to web content.
+- The web interface remains available on tablets and when the native interface is off. Obsidian controls the safe area and keyboard spacing.
 - Panel translucency requires `color-mix()` support; older kernels without it are not guaranteed.
 - Cherry-branch scrollbar decoration falls back to a basic thumb when the required CSS features are missing.
 - On mobile (`hover: none`) the background falls back to content-anchored positioning, avoiding the WKWebView

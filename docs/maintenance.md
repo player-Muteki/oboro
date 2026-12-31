@@ -64,6 +64,29 @@
 
 > 括号内的百分比为面板不透明度（`color-mix`），调低更透、毛玻璃更明显。
 
+## Obsidian 1.16.2 界面回归
+
+对照 [桌面版更新](https://obsidian.md/changelog/2026-12-22-desktop-v1.16.2/)、
+[移动版更新](https://obsidian.md/changelog/2026-12-22-mobile-v1.16.2/) 和
+[原生界面主题接口](https://docs.obsidian.md/themes/native-interface)。
+
+- 在测试库创建日期和日期时间属性。分别点日期和小时，检查日历、时间列表、键盘焦点、
+  选中项与今天的标记。明暗各测一次，开启 `ob-solid` 或系统减少透明度后检查不透明回退。
+- 在设置的外观、编辑器页检查开关两种状态和悬停时滑块与轨道的对比度（至少 3:1）。
+  字号和缩进宽度改用步进器，检查两端按钮、禁用态及焦点环，同时保留旧版滑条。
+- 在阅读和实时预览中核对脚注引用、表格内脚注、折叠标注及嵌套标注。用首字位置比较标题与
+  正文的起始边，RTL 看右边。标注图标的底色不能增加其布局宽度。用 `[!note|no-icon]`
+  检查无图标标题与正文的对齐，并确认内部普通标注仍有图标。检查同一元素兼有
+  `.cm-strong.cm-inline-code` 的情况，代码块顶部仍预留 40px 给光带、语言胶囊和复制按钮。
+- `python3 scripts/check-interface.py` 使用本地页面检查主题在不同界面结构中的计算样式。
+  `npm run check:browser` 同时运行此项、无障碍和两项滚动条回归。
+- iPhone 和 Android 12+ 手机的主文档、独立原生弹窗和侧栏分别检查
+  `body.has-native-chrome`、`body.is-native-sheet` 和 `body.is-sidebar-web-view`。
+  原生控件从各自文档的 `body` 读取颜色。核对键盘和标注菜单、抽屉图标、弹窗遮罩、
+  通知堆叠以及关闭原生界面后的网页工具栏。系统搜索结果行由平台绘制。
+- 保留应用的 `--safe-area-inset-*`、`--native-header-inset`、`--mobile-toolbar-height`
+  和键盘变量。折叠屏和平板切换布局、iOS 快速捕捉缓存色及实际软键盘仍需设备验收。
+
 ## 移动端主编辑区圆角回归
 
 - 第 23 节的移动端分支使用 `body.is-mobile`，覆盖手机和平板，不按屏幕宽度或悬停能力判断。
@@ -149,10 +172,22 @@
   共享 `:is()` 的特异性取最高分支，默认间距使用 `var()` 回退，避免高特异性默认值压过各面板的单独配置。
   `scroll-state(scrollable: inline)` 对 `overflow-x:hidden` 的程序化滚动也可能成立，不等于有可见横向槽。
   原生文件列表必须使用 `--ob-scrollbar-inline-gutter: 0px`，避免多扣 12px 使高亮原画随进度偏移。
-- 插件/主题市场是 `.modal.mod-community-modal` 独立弹窗，不在 `.modal.mod-settings` 内。只装饰
-  `.community-modal-search-results-wrapper`（列表）与 `.community-modal-info`（详情/README）；
-  不接管详情外壳 `.community-modal-details` 或 README 内的代码块。列表 padding 在内部网格，
-  自身上下补偿为 0；详情自身 padding 桌面/平板为 32px/32px，手机为 72px/16px，使用原生间距变量。
+- 文件、搜索和标签在 1.16.2 多了一层 `.view-content`。新标签容器上留白 12px。
+  1.13.4、1.15.1 的直接子项 `.tag-container` 同样为 12px，但不会自动占满剩余空间，
+  需要防止开启尺寸包含后塌缩到 44px。另保留 `.view-content.tag-container` 上留白 4px 的旧布局。
+- 1.16.2 手机设置首页和 `.setting-page` 的顶部补偿为 0。普通 `.setting-tab-screen` 下的内容页
+  仍需计入标题区。底部按最小留白、安全区、键盘加工具栏与自动滚动留白三者的最大值计算。
+  1.13.4、1.15.1 也有 `.setting-page-titlebar`，但标题隐藏且顶部留白仍在。
+  用 `@container style(--page-side-padding)` 判断新版布局，仅查询自定义属性。缺少该变量
+  或不支持样式查询时沿用旧版补偿。另检查 `.workspace-drawer.is-docking` 在键盘动画期间
+  是否按原生工具栏和键盘所需空间的较大值避让。
+- 桌面及旧移动版使用 `.modal.mod-community-modal` 独立弹窗。列表滚动区是
+  `.community-modal-search-results-wrapper`，详情滚动区是 `.community-modal-info`。
+  列表的 padding 在内部网格。详情自身 padding 桌面/平板为 32px/32px，手机为 72px/16px。
+- 1.16.2 移动市场在设置内。列表页 `.mod-community-page` 的外层隐藏溢出，
+  只装饰内部 `.community-modal-search-results-wrapper`，底部跟随键盘高度。
+  详情页由带 `.mod-details` 的外层滚动，内部 `.community-modal-info` 随内容增高。
+  两种布局都要确认只装饰一层，README 内的代码块保留原有滚动。
 - `python3 scripts/check-scrollbar-panels.py` 使用独立 agent-browser 会话和 Python Pillow，打开仓库内的
   `scripts/fixtures/scrollbar-panels.html`，不连接/修改用户 Obsidian。检查浅深色、390/834/1440px、
   非整数高度、横向溢出、安全区、键盘、手机设置及两种市场的列表/详情；校验尺寸/内容高度、轨道原位、面板独立进度、

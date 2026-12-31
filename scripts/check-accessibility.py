@@ -5,6 +5,7 @@ Force high contrast via Chromium's launch flag and assert the media query is act
 use browser media emulation for reduced motion. These are not real OS/device tests.
 """
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -26,19 +27,21 @@ def main():
             failures.append(message)
 
     for forced in (False, True):
-        session = 'oboro-a11y-forced' if forced else 'oboro-a11y-normal'
+        session = f'oboro-a11y-{os.getpid()}-{"forced" if forced else "normal"}'
+        # Keep the same launch flags across calls or agent-browser may start a fresh page.
+        flags = '--no-sandbox' + (',--force-high-contrast' if forced else '')
+        env = {**os.environ, 'AGENT_BROWSER_ARGS': flags}
 
         def browser(*args):
             return subprocess.check_output(
-                ['agent-browser', '--session', session, *map(str, args)], text=True,
+                ['agent-browser', '--session', session, *map(str, args)], text=True, env=env, timeout=30,
             ).strip()
 
         def evaluate(js):
             return json.loads(browser('eval', js))
 
         try:
-            flags = '--no-sandbox' + (',--force-high-contrast' if forced else '')
-            browser('--args', flags, 'open', (ROOT / 'scripts/fixtures/accessibility.html').as_uri())
+            browser('open', (ROOT / 'scripts/fixtures/accessibility.html').as_uri())
             check(evaluate("matchMedia('(forced-colors: active)').matches") == forced,
                   f'{session}: forced-colors emulation')
             for mode in ('light', 'dark'):

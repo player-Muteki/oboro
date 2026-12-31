@@ -41,9 +41,16 @@ body {
   --h5-size: var(--ob-h5-size);
   --h6-size: var(--ob-h6-size);
 
-  /* 代码块圆角 */
+  /* 代码块与行内代码圆角 / 官方 1.16+ --code-inline-* 接驳 */
   --ob-code-radius: 12px;
   --ob-code-inline-radius: 4px;
+  --code-radius: var(--ob-code-radius);
+  --code-inline-radius: var(--ob-code-inline-radius);
+  --code-inline-background: var(--code-background);
+  --code-inline-border-color: color-mix(in srgb, var(--ob-code-border-color) 45%, transparent);
+  --code-inline-border-width: 0px;
+  --code-inline-padding-x: 0.3em;
+  --code-inline-padding-y: 0.15em;
   --line-height-normal: 1.75;
 
   -webkit-font-smoothing: antialiased;
@@ -68,6 +75,11 @@ body {
 /* 行内代码圆角（接驳调色板里的 --ob-code-inline-radius） */
 .markdown-rendered :not(pre) > code {
   border-radius: var(--ob-code-inline-radius);
+}
+
+/* 1.13–1.15 的实时预览也从 --code-radius 取行内半径。保留编辑标记的原生拼接规则。 */
+.cm-s-obsidian .cm-inline-code:not(.cm-hmd-indented-code) {
+  --code-radius: var(--code-inline-radius);
 }
 
 /* -----------------------------------------------------------------
@@ -223,6 +235,14 @@ body {
   --color-pink-rgb: 227, 177, 201;
   --color-pink: #E3B1C9;
 
+  /* 夜樱标注共用八色基板，错误类使用更亮的珊瑚红。 */
+  --callout-tip: var(--color-cyan);
+  --callout-success: var(--color-green);
+  --callout-question: var(--color-yellow);
+  --callout-warning: var(--color-orange);
+  --callout-fail: rgb(244 154 166);
+  --callout-quote: var(--color-pink);
+
   /* 表面 */
   --background-primary: #3C2D3C;
   --background-primary: color-mix(in srgb, #3C2D3C var(--ob-glass-primary-opacity, 88%), transparent);
@@ -359,6 +379,14 @@ body {
   --color-pink-rgb: 196, 90, 109;
   --color-pink: #C45A6D;
 
+  /* 浅色玻璃上的标注标题使用较深的同系色。 */
+  --callout-tip: rgb(62 113 104);
+  --callout-success: rgb(76 115 67);
+  --callout-question: rgb(138 110 31);
+  --callout-warning: rgb(168 95 45);
+  --callout-fail: rgb(176 58 78);
+  --callout-quote: rgb(169 70 88);
+
   /* 表面 */
   --background-primary: #FFF0F5;
   --background-primary: color-mix(in srgb, #FFF0F5 var(--ob-glass-primary-opacity, 90%), transparent);
@@ -472,52 +500,85 @@ body {
   --hr-color: #E6BAC5;
 }
 
+/* 原生 Markdown Gamepad 从 body 读取这些变量，笔记标注按同一组颜色取值。 */
+.theme-light,
+.theme-dark {
+  --callout-default: var(--color-blue);
+  --callout-summary: var(--callout-default);
+  --callout-info: var(--callout-default);
+  --callout-todo: var(--callout-info);
+  --callout-important: var(--callout-tip);
+  --callout-error: var(--callout-fail);
+  --callout-bug: var(--callout-error);
+  --callout-example: var(--color-purple);
+}
+
+/* 1.16 移动端原生界面与独立 sheet / 侧栏 WebView：
+   原生控件直接从 body 读取 --background-primary 等实色变量（含 Android 主题、
+   格式化键盘、iOS Quick Capture 缓存与侧栏图标对比度）；主窗口编辑区仍按
+   --ob-bg-primary 渲染毛玻璃，保留 WebView 壁纸。 */
+body:is(.has-native-chrome, .is-native-sheet, .is-sidebar-web-view) {
+  --background-primary: var(--ob-bg-primary);
+  --background-secondary: var(--ob-bg-secondary);
+  --background-secondary-alt: var(--ob-bg-secondary-alt);
+  --mobile-sidebar-background: var(--ob-bg-secondary);
+  --modal-background: var(--ob-modal-bg);
+}
+
+.theme-light:is(.has-native-chrome, .is-native-sheet, .is-sidebar-web-view) {
+  --settings-background: var(--ob-bg-secondary);
+}
+
+.theme-dark:is(.has-native-chrome, .is-native-sheet, .is-sidebar-web-view) {
+  --settings-background: var(--ob-modal-bg);
+}
+
 /* -----------------------------------------------------------------
    5. Headings & Bolds - 严格隔离双域色彩
    ----------------------------------------------------------------- */
 .markdown-rendered :is(h1, h2, h3, h4, h5, h6),
-.cm-header {
+.cm-header:not(.cm-footref) {
   font-family: var(--ob-markdown-editor-font);
   letter-spacing: 0.02em;
 }
 
 .markdown-rendered h1,
-.cm-header-1 {
+.cm-header-1:not(.cm-footref) {
   letter-spacing: -0.02em;
 }
 
 .markdown-rendered h1,
-.cm-header-1 {
+.cm-header-1:not(.cm-footref) {
   font-size: var(--ob-h1-size);
   font-weight: var(--ob-h1-weight);
 }
 
 .markdown-rendered h2,
-.cm-header-2 {
+.cm-header-2:not(.cm-footref) {
   font-size: var(--ob-h2-size);
   font-weight: var(--ob-h2-weight);
 }
 
 .markdown-rendered h3,
-.cm-header-3 {
+.cm-header-3:not(.cm-footref) {
   font-size: var(--ob-h3-size);
   font-weight: var(--ob-h3-weight);
 }
 
 .markdown-rendered h4,
-.cm-header-4 {
+.cm-header-4:not(.cm-footref) {
   font-size: var(--ob-h4-size);
   font-weight: var(--ob-h4-weight);
 }
 
 .markdown-rendered h5,
-.cm-header-5 {
+.cm-header-5:not(.cm-footref) {
   font-size: var(--ob-h5-size);
   font-weight: var(--ob-h5-weight);
 }
 
 .markdown-rendered h6,
-.cm-header-6 {
+.cm-header-6:not(.cm-footref) {
   font-size: var(--ob-h6-size);
   font-weight: var(--ob-h6-weight);
 }
@@ -560,17 +621,24 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* 补丁：拯救被加粗渐变连带裁剪的行内代码块 */
+/* 补丁：拯救被加粗渐变连带裁剪的行内代码块（兼顾嵌套与 1.16 LP 同元素 span.cm-strong.cm-inline-code） */
 .markdown-rendered :is(strong, b) code,
-.cm-strong span.cm-inline-code {
+.cm-strong span.cm-inline-code,
+span.cm-strong.cm-inline-code {
   background-image: none;
-  background-color: var(--code-background);
+  background-color: var(--code-inline-background, var(--code-background));
   -webkit-background-clip: padding-box;
   background-clip: padding-box;
   -webkit-text-fill-color: var(--code-normal);
   color: var(--code-normal);
   font-weight: var(--font-normal);
   border: 1px solid var(--background-modifier-border);
+}
+
+.markdown-rendered :is(strong, b) code,
+.cm-strong span.cm-inline-code:not(.cm-formatting),
+span.cm-strong.cm-inline-code:not(.cm-formatting) {
+  border-radius: var(--code-inline-radius, var(--ob-code-inline-radius));
 }
 
 /* MathJax 不继承渐变粗体的透明填充，避免移动端公式字形和分数线丢失。
@@ -585,7 +653,10 @@ body {
   .theme-light .markdown-rendered :is(strong, b),
   .theme-light .cm-strong,
   .theme-dark .markdown-rendered :is(strong, b),
-  .theme-dark .cm-strong {
+  .theme-dark .cm-strong,
+  .markdown-rendered :is(strong, b) code,
+  .cm-strong span.cm-inline-code,
+  span.cm-strong.cm-inline-code {
     background: none;
     -webkit-background-clip: border-box;
     background-clip: border-box;
@@ -929,6 +1000,13 @@ html body.is-mobile {
     --ob-glass-overlay-opacity: 100%;
     --ob-glass-modal-opacity: 100%;
     --ob-glass-notice-opacity: 100%;
+    --menu-backdrop-filter: none;
+    --suggestion-backdrop-filter: none;
+    --prompt-backdrop-filter: none;
+    --menu-background: var(--ob-menu-bg);
+    --suggestion-background: var(--ob-menu-bg);
+    --prompt-background: var(--ob-menu-bg);
+    --notice-background: var(--ob-menu-bg);
 
     /* 缘光/sheen/色散属于玻璃装饰，退实色时一并退场 */
     --ob-glass-edge: none;
@@ -955,6 +1033,7 @@ html body.is-mobile {
   .menu,
   .modal,
   .suggestion-container,
+  .date-input-popup,
   .notice,
   .workspace-split.mod-horizontal.mod-left-split,
   .workspace-split.mod-horizontal.mod-right-split,
@@ -986,6 +1065,10 @@ html body.is-mobile {
     --ribbon-background: #281F2B;
     --ribbon-background-collapsed: #281F2B;
     --code-background: #342834;
+    --menu-background: var(--ob-menu-bg);
+    --suggestion-background: var(--ob-menu-bg);
+    --prompt-background: var(--ob-menu-bg);
+    --notice-background: var(--ob-menu-bg);
   }
 
   html body.theme-light {
@@ -994,6 +1077,10 @@ html body.is-mobile {
     --ribbon-background: #F8BBD0;
     --ribbon-background-collapsed: #F8BBD0;
     --code-background: #F2DEE4;
+    --menu-background: var(--ob-menu-bg);
+    --suggestion-background: var(--ob-menu-bg);
+    --prompt-background: var(--ob-menu-bg);
+    --notice-background: var(--ob-menu-bg);
   }
 
   .markdown-rendered table,
@@ -1043,6 +1130,13 @@ html body.ob-solid {
   --ob-glass-notice-opacity: 100%;
   --ob-glass-primary-opacity: 100%;
   --ob-glass-secondary-opacity: 100%;
+  --menu-backdrop-filter: none;
+  --suggestion-backdrop-filter: none;
+  --prompt-backdrop-filter: none;
+  --menu-background: var(--ob-menu-bg);
+  --suggestion-background: var(--ob-menu-bg);
+  --prompt-background: var(--ob-menu-bg);
+  --notice-background: var(--ob-menu-bg);
   --ob-glass-edge: none;
   --ob-glass-edge-soft: none;
   --ob-glass-edge-leaf: none;
@@ -1055,7 +1149,7 @@ html body.ob-solid {
   --ribbon-background-collapsed: var(--ob-bg-secondary);
 }
 
-body.ob-solid :is(.menu, .modal, .suggestion-container, .prompt, .hover-popover, .notice, .tooltip) {
+body.ob-solid :is(.menu, .modal, .suggestion-container, .prompt, .hover-popover, .date-input-popup, .notice, .tooltip) {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -1083,13 +1177,33 @@ body.ob-solid .markdown-rendered .callout {
   box-shadow: none;
 }
 
-/* 不支持 backdrop-filter 的老 webview：玻璃变量直接退实色（框架兜底） */
+/* 不支持 backdrop-filter 的老 webview：玻璃变量与弹层背景直接退实色（框架兜底） */
 @supports not (backdrop-filter: blur(1px)) {
   body {
     --ob-glass-filter: none;
     --ob-glass-soft-filter: none;
     --ob-glass-mild-filter: none;
     --ob-glass-chip-filter: none;
+    --ob-glass-overlay-opacity: 100%;
+    --ob-glass-modal-opacity: 100%;
+    --ob-glass-notice-opacity: 100%;
+    --menu-backdrop-filter: none;
+    --suggestion-backdrop-filter: none;
+    --prompt-backdrop-filter: none;
+  }
+
+  html body.theme-light,
+  html body.theme-dark {
+    --menu-background: var(--ob-menu-bg);
+    --suggestion-background: var(--ob-menu-bg);
+    --prompt-background: var(--ob-menu-bg);
+    --notice-background: var(--ob-menu-bg);
+  }
+
+  .date-input-popup {
+    background-color: var(--ob-menu-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .callout {
@@ -1509,6 +1623,32 @@ body.ob-no-band .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin::
 body {
   --tag-radius: 12px;
   --link-decoration-color: var(--ob-interactive-accent);
+
+  /* 1.16 脚注引用芯片（阅读与 Live Preview 共用，不隐藏 .cm-formatting 编辑标记） */
+  --footnote-ref-size: 0.78em;
+  --footnote-ref-weight: 600;
+  --footnote-ref-padding-x: 0.42em;
+  --footnote-ref-padding-y: 0.06em;
+  --footnote-ref-radius: 999px;
+  --footnote-ref-border-width: 1px;
+  --footnote-ref-decoration: none;
+  --footnote-ref-decoration-hover: none;
+}
+
+.theme-light {
+  --footnote-ref-color: #A23B4E;
+  --footnote-ref-color-hover: var(--text-on-accent);
+  --footnote-ref-background: color-mix(in srgb, var(--ob-interactive-accent) 12%, var(--ob-bg-primary));
+  --footnote-ref-background-hover: #A23B4E;
+  --footnote-ref-border-color: color-mix(in srgb, var(--ob-interactive-accent) 32%, transparent);
+}
+
+.theme-dark {
+  --footnote-ref-color: #F0B5CE;
+  --footnote-ref-color-hover: var(--text-on-accent);
+  --footnote-ref-background: color-mix(in srgb, var(--ob-interactive-accent) 16%, var(--ob-bg-primary));
+  --footnote-ref-background-hover: var(--ob-interactive-accent);
+  --footnote-ref-border-color: color-mix(in srgb, var(--ob-interactive-accent) 36%, transparent);
 }
 
 .markdown-rendered a {
@@ -1677,199 +1817,70 @@ input[type='checkbox'].task-list-item-checkbox:checked {
   padding-block: var(--size-4-2);
 }
 
-/* 蓝：note / info / todo / abstract 摘要族 */
-.theme-light :is(
-  .callout[data-callout='note'],
-  .callout[data-callout='info'],
-  .callout[data-callout='todo'],
-  .callout[data-callout='abstract'],
-  .callout[data-callout='summary'],
-  .callout[data-callout='tldr']
-) {
-  --callout-color: rgb(74 111 165);
+/* 无图标时去掉同层正文的图标缩进，避免传递给内嵌标注。 */
+.callout[data-callout-metadata~='no-icon'] > .callout-title > .callout-icon {
+  display: none;
 }
 
-.theme-dark :is(
-  .callout[data-callout='note'],
-  .callout[data-callout='info'],
-  .callout[data-callout='todo'],
-  .callout[data-callout='abstract'],
-  .callout[data-callout='summary'],
-  .callout[data-callout='tldr']
-) {
-  --callout-color: rgb(182 193 224);
+.callout[data-callout-metadata~='no-icon'] > .callout-content {
+  padding: var(--callout-content-padding, 0);
 }
 
-/* 青：tip / hint / important */
-.theme-light :is(
-  .callout[data-callout='tip'],
-  .callout[data-callout='hint'],
-  .callout[data-callout='important']
-) {
-  --callout-color: rgb(62 113 104);
+/* 内置类型与常用别名均直接引用第 4 节调色板里的 --callout-*，避免重复色源 */
+.callout[data-callout='note'] {
+  --callout-color: var(--callout-default);
 }
 
-.theme-dark :is(
-  .callout[data-callout='tip'],
-  .callout[data-callout='hint'],
-  .callout[data-callout='important']
-) {
-  --callout-color: rgb(180 208 203);
+.callout:is([data-callout='info'], [data-callout='seealso']) {
+  --callout-color: var(--callout-info);
 }
 
-/* 绿：success / check / done */
-.theme-light :is(
-  .callout[data-callout='success'],
-  .callout[data-callout='check'],
-  .callout[data-callout='done']
-) {
-  --callout-color: rgb(76 115 67);
+.callout[data-callout='todo'] {
+  --callout-color: var(--callout-todo);
 }
 
-.theme-dark :is(
-  .callout[data-callout='success'],
-  .callout[data-callout='check'],
-  .callout[data-callout='done']
-) {
-  --callout-color: rgb(188 205 183);
+.callout:is([data-callout='abstract'], [data-callout='summary'], [data-callout='tldr']) {
+  --callout-color: var(--callout-summary);
 }
 
-/* 金：question / help / faq */
-.theme-light :is(
-  .callout[data-callout='question'],
-  .callout[data-callout='help'],
-  .callout[data-callout='faq']
-) {
-  --callout-color: rgb(138 110 31);
+.callout:is([data-callout='tip'], [data-callout='hint']) {
+  --callout-color: var(--callout-tip);
 }
 
-.theme-dark :is(
-  .callout[data-callout='question'],
-  .callout[data-callout='help'],
-  .callout[data-callout='faq']
-) {
-  --callout-color: rgb(220 197 169);
+.callout[data-callout='important'] {
+  --callout-color: var(--callout-important);
 }
 
-/* 橙：warning / caution / attention */
-.theme-light :is(
-  .callout[data-callout='warning'],
-  .callout[data-callout='caution'],
-  .callout[data-callout='attention']
-) {
-  --callout-color: rgb(168 95 45);
+.callout:is([data-callout='success'], [data-callout='check'], [data-callout='done'], [data-callout='add'], [data-callout='added']) {
+  --callout-color: var(--callout-success);
 }
 
-.theme-dark :is(
-  .callout[data-callout='warning'],
-  .callout[data-callout='caution'],
-  .callout[data-callout='attention']
-) {
-  --callout-color: rgb(226 180 141);
+.callout:is([data-callout='question'], [data-callout='help'], [data-callout='faq']) {
+  --callout-color: var(--callout-question);
 }
 
-/* 红：failure / danger / error / bug */
-.theme-light :is(
-  .callout[data-callout='failure'],
-  .callout[data-callout='fail'],
-  .callout[data-callout='missing'],
-  .callout[data-callout='danger'],
-  .callout[data-callout='error'],
-  .callout[data-callout='bug']
-) {
-  --callout-color: rgb(176 58 78);
+.callout:is([data-callout='warning'], [data-callout='caution'], [data-callout='attention'], [data-callout='change'], [data-callout='updated']) {
+  --callout-color: var(--callout-warning);
 }
 
-.theme-dark :is(
-  .callout[data-callout='failure'],
-  .callout[data-callout='fail'],
-  .callout[data-callout='missing'],
-  .callout[data-callout='danger'],
-  .callout[data-callout='error'],
-  .callout[data-callout='bug']
-) {
-  --callout-color: rgb(244 154 166);
+.callout:is([data-callout='failure'], [data-callout='fail'], [data-callout='missing']) {
+  --callout-color: var(--callout-fail);
 }
 
-/* 紫：example */
-.theme-light .callout[data-callout='example'] {
-  --callout-color: rgb(138 95 158);
+.callout:is([data-callout='danger'], [data-callout='error'], [data-callout='remove'], [data-callout='removed'], [data-callout='deleted']) {
+  --callout-color: var(--callout-error);
 }
 
-.theme-dark .callout[data-callout='example'] {
-  --callout-color: rgb(204 176 240);
+.callout[data-callout='bug'] {
+  --callout-color: var(--callout-bug);
 }
 
-/* 玫：quote / cite */
-.theme-light :is(
-  .callout[data-callout='quote'],
-  .callout[data-callout='cite']
-) {
-  --callout-color: rgb(169 70 88);
+.callout[data-callout='example'] {
+  --callout-color: var(--callout-example);
 }
 
-.theme-dark :is(
-  .callout[data-callout='quote'],
-  .callout[data-callout='cite']
-) {
-  --callout-color: rgb(227 177 201);
-}
-
-/* 常用别名：seealso → 蓝，add/added → 绿，change/updated → 橙，remove/deleted → 红 */
-.theme-light :is(
-  .callout[data-callout='seealso']
-) {
-  --callout-color: rgb(74 111 165);
-}
-
-.theme-dark :is(
-  .callout[data-callout='seealso']
-) {
-  --callout-color: rgb(182 193 224);
-}
-
-.theme-light :is(
-  .callout[data-callout='add'],
-  .callout[data-callout='added']
-) {
-  --callout-color: rgb(76 115 67);
-}
-
-.theme-dark :is(
-  .callout[data-callout='add'],
-  .callout[data-callout='added']
-) {
-  --callout-color: rgb(188 205 183);
-}
-
-.theme-light :is(
-  .callout[data-callout='change'],
-  .callout[data-callout='updated']
-) {
-  --callout-color: rgb(168 95 45);
-}
-
-.theme-dark :is(
-  .callout[data-callout='change'],
-  .callout[data-callout='updated']
-) {
-  --callout-color: rgb(226 180 141);
-}
-
-.theme-light :is(
-  .callout[data-callout='remove'],
-  .callout[data-callout='removed'],
-  .callout[data-callout='deleted']
-) {
-  --callout-color: rgb(176 58 78);
-}
-
-.theme-dark :is(
-  .callout[data-callout='remove'],
-  .callout[data-callout='removed'],
-  .callout[data-callout='deleted']
-) {
-  --callout-color: rgb(244 154 166);
+.callout:is([data-callout='quote'], [data-callout='cite']) {
+  --callout-color: var(--callout-quote);
 }
 
 /* -----------------------------------------------------------------
@@ -1939,6 +1950,12 @@ input[type='checkbox'].task-list-item-checkbox:checked {
   box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
 }
 
+/* 1.16 手绘/扫描图 #invert：深色下原生 filter 会同步反转自身边框与阴影，移除以免泛白光晕 */
+.theme-dark .internal-embed.image-embed[src$='#invert'] img {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 /* 笔记嵌入：玻璃卡片 + 强调色顶边 */
 .markdown-rendered .markdown-embed {
   background-color: var(--ob-workspace-leaf-bg);
@@ -2001,12 +2018,32 @@ input[type='checkbox'].task-list-item-checkbox:checked {
 /* -----------------------------------------------------------------
    18. UI Controls & Surfaces - 界面控件与表面
    ----------------------------------------------------------------- */
-body {
+
+/* 开关配色：确保两种主题在关闭/开启/悬停/按压下，滑块与轨道实色对比均 ≥ 4:1 */
+.theme-light {
   --toggle-thumb-color: #FFF;
+  --toggle-background: #9E6E7D;
+  --toggle-background-hover: #8B5D6D;
+  --toggle-background-active: #7B4F5F;
+  --toggle-background-enabled: var(--ob-interactive-accent);
+  --toggle-background-enabled-hover: var(--interactive-accent-hover);
+  --toggle-background-enabled-active: #8B3748;
+  --toggle-thumb-shadow: 0 1px 3px rgb(94 58 70 / 26%);
+  --toggle-thumb-shadow-hover: 0 1px 4px rgb(94 58 70 / 34%);
+  --toggle-thumb-shadow-active: 0 1px 2px rgb(94 58 70 / 38%);
 }
 
 .theme-dark {
-  --toggle-thumb-color: #3A2E3A;
+  --toggle-thumb-color: #F5E4EC;
+  --toggle-background: #5E485D;
+  --toggle-background-hover: #6D556C;
+  --toggle-background-active: #7A6178;
+  --toggle-background-enabled: var(--ob-interactive-accent);
+  --toggle-background-enabled-hover: var(--interactive-accent-hover);
+  --toggle-background-enabled-active: #D69DB8;
+  --toggle-thumb-shadow: 0 1px 3px rgb(0 0 0 / 38%);
+  --toggle-thumb-shadow-hover: 0 1px 4px rgb(0 0 0 / 48%);
+  --toggle-thumb-shadow-active: 0 1px 2px rgb(0 0 0 / 52%);
 }
 
 /* --- 18.1 Tooltip --- */
@@ -2050,6 +2087,36 @@ body {
 
 .menu-item.selected .menu-item-icon {
   color: var(--ob-interactive-accent);
+}
+
+/* --- 18.2.1 1.16 日期/时间选择弹层（高实度玻璃底 + 清晰悬停/选中/焦点，保留原生 fixed 定位与交互） --- */
+.date-input-popup {
+  background-color: var(--ob-menu-bg);
+  background-color: color-mix(in srgb, var(--ob-menu-bg) var(--ob-glass-modal-opacity), transparent);
+  border: var(--menu-border-width) solid var(--menu-border-color);
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  backdrop-filter: var(--menu-backdrop-filter);
+  -webkit-backdrop-filter: var(--menu-backdrop-filter);
+}
+
+.date-picker-day.date-picker-day-today:not(.date-picker-day-selected) {
+  color: var(--text-accent-hover);
+  background-color: color-mix(in srgb, var(--ob-interactive-accent) 14%, transparent);
+}
+
+.date-picker-day.date-picker-day-selected:hover,
+.time-picker-item.is-selected:hover {
+  background-color: var(--date-picker-day-selected-background);
+  color: var(--date-picker-day-selected-color);
+}
+
+.date-picker-day:focus-visible,
+.time-picker-item:focus-visible,
+.date-picker-nav:focus-visible,
+.date-picker-footer .date-picker-footer-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
 }
 
 /* --- 18.3 弹窗 Modal --- */
@@ -2133,8 +2200,8 @@ body {
   padding: 1px 5px;
 }
 
-/* --- 18.5 通知 Notice --- */
-.notice {
+/* --- 18.5 通知 Notice（跳过原生隐藏占位 .mod-native；移动端 data-depth 队列仅顶卡启用玻璃模糊） --- */
+.notice:not(.mod-native) {
   background-color: var(--ob-menu-bg);
   background-color: color-mix(in srgb, var(--ob-menu-bg) var(--ob-glass-notice-opacity), transparent);
   color: var(--text-normal);
@@ -2143,8 +2210,16 @@ body {
   box-shadow:
     0 8px 24px rgb(0 0 0 / 16%),
     var(--ob-glass-edge);
+}
+
+.notice:not(.mod-native, [data-depth]),
+.notice:not(.mod-native)[data-depth='0'] {
   backdrop-filter: var(--ob-glass-soft-filter);
   -webkit-backdrop-filter: var(--ob-glass-soft-filter);
+}
+
+body.is-mobile .notice:not(.mod-native)[data-depth]:is([data-depth='1'], [data-depth='2']) {
+  background-color: var(--ob-menu-bg);
 }
 
 /* --- 18.6 按钮：主按钮走马卡龙渐变 --- */
@@ -2214,13 +2289,43 @@ textarea:focus {
   padding-inline-start: 28px;
 }
 
-/* 开关 */
+/* 开关：由 --toggle-* 驱动，兼顾 1.16+ 与 1.13–1.15；深色开启态切深色滑块保证对比 */
 .checkbox-container {
-  background-color: var(--interactive-normal);
+  background-color: var(--toggle-background);
 }
 
 .checkbox-container.is-enabled {
-  background-color: var(--ob-interactive-accent);
+  background-color: var(--toggle-background-enabled);
+}
+
+.theme-dark .checkbox-container.is-enabled {
+  --toggle-thumb-color: var(--text-on-accent);
+}
+
+@media (hover: hover) {
+  .checkbox-container:not(.is-disabled):hover {
+    background-color: var(--toggle-background-hover);
+  }
+
+  .checkbox-container.is-enabled:not(.is-disabled):hover {
+    background-color: var(--toggle-background-enabled-hover);
+  }
+}
+
+.checkbox-container:not(.is-disabled):active {
+  background-color: var(--toggle-background-active);
+}
+
+.checkbox-container.is-enabled:not(.is-disabled):active {
+  background-color: var(--toggle-background-enabled-active);
+}
+
+@media (forced-colors: active) {
+  .checkbox-container.is-enabled,
+  .checkbox-container.is-enabled:not(.is-disabled):hover,
+  .checkbox-container.is-enabled:not(.is-disabled):active {
+    background-color: SelectedItem;
+  }
 }
 
 /* 滑条 / 进度条 / 设置页原生复选框 */
@@ -2273,14 +2378,64 @@ progress {
   color: var(--text-muted);
 }
 
-/* --- 18.11 移动端底栏玻璃 --- */
-body.is-mobile .mobile-navbar,
-body.is-mobile .mobile-toolbar {
+/* --- 18.11 移动端底栏玻璃与 1.16 原生 Sheet / 侧栏 WebView --- */
+
+/* 仅在关闭原生界面时给 Web 导航栏/工具栏施加毛玻璃，避免污染原生隐藏 DOM */
+body.is-mobile:not(.has-native-chrome, .has-native-bar) .mobile-navbar,
+body.is-mobile:not(.has-native-chrome) .mobile-toolbar {
   background-color: var(--ob-menu-bg);
   background-color: color-mix(in srgb, var(--ob-menu-bg) var(--ob-glass-notice-opacity), transparent);
   backdrop-filter: var(--ob-glass-filter);
   -webkit-backdrop-filter: var(--ob-glass-filter);
   box-shadow: var(--ob-glass-edge-soft);
+}
+
+/* 独立原生 Sheet（设置 / 管理库 / 原生列表）：整面实色、由系统承载圆角与动画，保留原生安全区 */
+body.is-native-sheet {
+  --suggestion-background: var(--ob-modal-bg);
+  --menu-background: var(--ob-menu-bg);
+
+  background-image: none;
+  background-color: var(--settings-background);
+}
+
+body.is-native-sheet > .modal,
+body.is-native-sheet .combobox.mod-sheet.mod-native-sheet.suggestion-container {
+  background-color: var(--modal-background);
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
+}
+
+body.is-native-sheet > .modal.mod-settings {
+  background-color: var(--settings-background);
+}
+
+.theme-light.is-native-sheet > .modal.mod-settings {
+  --setting-items-background: var(--ob-modal-bg);
+}
+
+.theme-dark.is-native-sheet > .modal.mod-settings {
+  --setting-items-background: var(--ob-bg-primary);
+}
+
+body.is-native-sheet > .modal::before,
+body.is-native-sheet > .modal::after,
+body.is-native-sheet .combobox.mod-sheet.mod-native-sheet.suggestion-container::before,
+body.is-native-sheet .combobox.mod-sheet.mod-native-sheet.suggestion-container::after {
+  content: none;
+}
+
+/* 独立侧栏 WebView 与原生主窗抽屉：实色侧栏供原生按钮读取对比度，不覆写 Android 透明圆角外框 */
+body.is-sidebar-web-view {
+  background-image: none;
+}
+
+body.is-sidebar-web-view .workspace-drawer,
+body.has-native-chrome .workspace-drawer {
+  background-color: var(--mobile-sidebar-background);
 }
 
 /* --- 18.12 悬停预览卡片（Popover / 页面预览） --- */
@@ -2333,8 +2488,8 @@ body {
   animation: ob-fade-scale 0.16s var(--ob-ease-spring);
 }
 
-/* 通知：滑入淡入 */
-.notice {
+/* 通知：仅桌面/旧版普通通知滑入淡入，不污染 .mod-native 与 1.16 移动端 data-depth 队列 */
+.notice:not(.mod-native, [data-depth]) {
   animation: ob-fade 0.25s ease-out;
 }
 
@@ -2348,7 +2503,7 @@ body {
   .menu,
   .suggestion-container,
   .hover-popover,
-  .notice {
+  .notice:not(.mod-native, [data-depth]) {
     animation: none;
   }
 }
@@ -2519,11 +2674,25 @@ body {
   opacity: 0.55;
 }
 
-/* --- 20.5 Callout 图标：类型色圆芯片 --- */
-.callout-icon {
-  padding: 3px;
+/* --- 20.5 Callout 图标：类型色圆芯片（零布局宽扩展，严格尊重 1.16 --callout-content-indent） --- */
+.callout-icon:not(:empty) {
+  position: relative;
+  isolation: isolate;
+  justify-content: center;
+}
+
+.callout-icon:not(:empty)::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: calc(var(--icon-size, 18px) + 6px);
+  height: calc(var(--icon-size, 18px) + 6px);
+  transform: translate(-50%, -50%);
   border-radius: 999px;
   background-color: color-mix(in srgb, var(--callout-color) 18%, transparent);
+  pointer-events: none;
 }
 
 /* --- 20.6 文件导航：药丸条目 + 活动竖标 --- */
@@ -2632,125 +2801,6 @@ body:not(.is-mobile) .side-dock-ribbon-action:hover {
    保留原生比例长度、64px 最小高度、拖动热区；嵌入笔记、代码/表格内部滚动和横向滚动条不变。
    不支持所需 CSS 特性时保留透明轨道与基础原生滑块；不使用 JS 或假滚动条。
    iOS/iPadOS 系统覆盖式滚动条可能忽略自定义图案，仍保留原生触控交互。 */
-:is(
-  .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-  .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-  .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-  .workspace-leaf-content[data-type='tag'] .tag-container,
-  .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-  .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-  .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-  .modal.mod-settings .vertical-tab-content,
-  .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-  body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-  .is-phone .modal.mod-settings .vertical-tab-header
-) {
-  scrollbar-color: auto;
-  scrollbar-width: auto;
-}
-
-:is(
-  .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-  .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-  .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-  .workspace-leaf-content[data-type='tag'] .tag-container,
-  .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-  .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-  .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-  .modal.mod-settings .vertical-tab-content,
-  .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-  body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-  .is-phone .modal.mod-settings .vertical-tab-header
-)::-webkit-scrollbar:vertical {
-  width: 18px;
-}
-
-:is(
-  .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-  .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-  .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-  .workspace-leaf-content[data-type='tag'] .tag-container,
-  .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-  .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-  .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-  .modal.mod-settings .vertical-tab-content,
-  .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-  body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-  .is-phone .modal.mod-settings .vertical-tab-header
-)::-webkit-scrollbar-track:vertical {
-  border: none;
-  background-color: transparent;
-  background-image: var(--ob-scrollbar-art-image);
-  background-size: 18px 192px;
-  background-position: center top;
-  background-repeat: repeat-y;
-  box-shadow: none;
-}
-
-:is(
-  .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-  .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-  .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-  .workspace-leaf-content[data-type='tag'] .tag-container,
-  .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-  .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-  .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-  .modal.mod-settings .vertical-tab-content,
-  .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-  body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-  .is-phone .modal.mod-settings .vertical-tab-header
-)::-webkit-scrollbar-track-piece:vertical {
-  border: none;
-  background: transparent;
-  box-shadow: none;
-}
-
-:is(
-  .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-  .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-  .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-  .workspace-leaf-content[data-type='tag'] .tag-container,
-  .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-  .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-  .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-  .modal.mod-settings .vertical-tab-content,
-  .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-  body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-  .is-phone .modal.mod-settings .vertical-tab-header
-)::-webkit-scrollbar-thumb:vertical,
-:is(
-  .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-  .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-  .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-  .workspace-leaf-content[data-type='tag'] .tag-container,
-  .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-  .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-  .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-  .modal.mod-settings .vertical-tab-content,
-  .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-  body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-  .is-phone .modal.mod-settings .vertical-tab-header
-)::-webkit-scrollbar-thumb:vertical:hover,
-:is(
-  .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-  .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-  .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-  .workspace-leaf-content[data-type='tag'] .tag-container,
-  .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-  .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-  .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-  .modal.mod-settings .vertical-tab-content,
-  .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-  body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-  .is-phone .modal.mod-settings .vertical-tab-header
-)::-webkit-scrollbar-thumb:vertical:active {
-  min-height: 64px;
-  border: none;
-  border-radius: 0;
-  background-color: transparent;
-  background-image: none;
-  box-shadow: none;
-}
 
 /* 仅注册进度，不做随时间播放的动效；减少动态效果设置下也保持几何同步。 */
 @property --ob-scrollbar-progress {
@@ -2764,6 +2814,132 @@ body:not(.is-mobile) .side-dock-ribbon-action:hover {
   to { --ob-scrollbar-progress: 1; }
 }
 
+:is(
+  .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
+  :is(.workspace-leaf-content[data-type='file-explorer'], .workspace-leaf-content[data-type='file-explorer'] > .view-content) > .nav-files-container,
+  .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
+  :is(.workspace-leaf-content[data-type='tag'], .workspace-leaf-content[data-type='tag'] > .view-content) > .tag-container,
+  :is(.workspace-leaf-content[data-type='search'], .workspace-leaf-content[data-type='search'] > .view-content) > .search-result-container.mod-global-search,
+  .workspace-leaf-content[data-type='backlink'] > .view-content > .backlink-pane,
+  .workspace-leaf-content[data-type='outgoing-link'] > .view-content > .outgoing-link-pane,
+  .modal.mod-settings .vertical-tab-content:is(:not(.mod-community-page), .setting-page.mod-details),
+  .is-mobile .modal.mod-settings .setting-page.vertical-tab-content.mod-community-page:not(.mod-details) .community-modal-search-results-wrapper,
+  .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
+  body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
+  .is-phone .modal.mod-settings .vertical-tab-header
+) {
+  scrollbar-color: auto;
+  scrollbar-width: auto;
+
+  &::-webkit-scrollbar:vertical {
+    width: 18px;
+  }
+
+  &::-webkit-scrollbar-track:vertical {
+    border: none;
+    background-color: transparent;
+    background-image: var(--ob-scrollbar-art-image);
+    background-size: 18px 192px;
+    background-position: center top;
+    background-repeat: repeat-y;
+    box-shadow: none;
+  }
+
+  &::-webkit-scrollbar-track-piece:vertical {
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  &::-webkit-scrollbar-thumb:vertical,
+  &::-webkit-scrollbar-thumb:vertical:hover,
+  &::-webkit-scrollbar-thumb:vertical:active {
+    min-height: 64px;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    background-image: none;
+    box-shadow: none;
+  }
+
+  @supports (animation-timeline: scroll(self)) and (container-type: size scroll-state) and (top: round(nearest, 1px, 1px)) {
+    container-name: ob-sakura-scroll;
+    animation: ob-scrollbar-progress 1s linear both;
+    animation-timeline: scroll(self);
+
+    &::-webkit-scrollbar-thumb:vertical,
+    &::-webkit-scrollbar-thumb:vertical:hover,
+    &::-webkit-scrollbar-thumb:vertical:active {
+      --ob-scrollbar-horizontal-size: 0px;
+
+      /* 18px 透明边框只为三层背景提供裁切框，不缩小原生拖动热区。
+         中段保持完整色差，两端在 SVG 内对原画做缓入/缓出；留白始终透明。
+         不在原生伪元素上用 mask/filter：部分 Chromium 内核不会绘制它们。 */
+      border: 18px solid transparent;
+      border-inline-width: 0;
+      background-image: var(--ob-scrollbar-active-top-image), var(--ob-scrollbar-active-bottom-image), var(--ob-scrollbar-active-art-image);
+      background-size:
+        18px calc(24px + round(down, calc(var(--ob-scrollbar-progress) * (round(nearest, calc(100cqh + var(--ob-scrollbar-block-inset)), 1px) - var(--ob-scrollbar-horizontal-size) - 100%)), 1px)),
+        18px calc(24px + 100% + round(down, calc(var(--ob-scrollbar-progress) * (round(nearest, calc(100cqh + var(--ob-scrollbar-block-inset)), 1px) - var(--ob-scrollbar-horizontal-size) - 100%)), 1px)),
+        18px 192px;
+      background-origin: border-box;
+      background-clip: border-box, border-box, padding-box;
+
+      /* 中段按「滑块高 − 图高」抵消位移；两端 SVG 以图像视口高度还原相同相位。
+         24px 只是 SVG 视口的透明余量，并非新图案；100% 始终取原生滑块的 border-box。 */
+      background-position:
+        center top,
+        center bottom,
+        center round(up, calc(var(--ob-scrollbar-progress) * (100% + 192px - round(nearest, calc(100cqh + var(--ob-scrollbar-block-inset)), 1px) + var(--ob-scrollbar-horizontal-size))), 1px);
+      background-repeat: no-repeat, no-repeat, repeat-y;
+    }
+
+    @container ob-sakura-scroll scroll-state(scrollable: inline) {
+      &::-webkit-scrollbar-thumb:vertical,
+      &::-webkit-scrollbar-thumb:vertical:hover,
+      &::-webkit-scrollbar-thumb:vertical:active {
+        --ob-scrollbar-horizontal-size: var(--ob-scrollbar-inline-gutter, var(--scrollbar-height));
+      }
+    }
+  }
+
+  @supports not ((animation-timeline: scroll(self)) and (container-type: size scroll-state) and (top: round(nearest, 1px, 1px))) {
+    &::-webkit-scrollbar-track:vertical {
+      background-image: none;
+    }
+
+    &::-webkit-scrollbar-thumb:vertical,
+    &::-webkit-scrollbar-thumb:vertical:hover,
+    &::-webkit-scrollbar-thumb:vertical:active {
+      border: 5px solid transparent;
+      border-radius: 9px;
+      background-color: var(--scrollbar-thumb-bg);
+      background-clip: padding-box;
+    }
+  }
+
+  /* 强制颜色模式优先可辨识性，回退为系统实色滑块。 */
+  @media (forced-colors: active) {
+    &::-webkit-scrollbar-track-piece:vertical:decrement,
+    &::-webkit-scrollbar-track-piece:vertical:increment {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-track:vertical {
+      background: Canvas;
+    }
+
+    &::-webkit-scrollbar-thumb:vertical,
+    &::-webkit-scrollbar-thumb:vertical:hover,
+    &::-webkit-scrollbar-thumb:vertical:active {
+      border: 1px solid Canvas;
+      border-radius: 9px;
+      background: Highlight;
+      box-shadow: none;
+    }
+  }
+}
+
 @supports (animation-timeline: scroll(self)) and (container-type: size scroll-state) and (top: round(nearest, 1px, 1px)) {
   .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view, .markdown-source-view.mod-cm6 > .cm-editor) {
     container-type: size;
@@ -2775,35 +2951,18 @@ body:not(.is-mobile) .side-dock-ribbon-action:hover {
     container-type: scroll-state;
   }
 
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  ) {
-    container-name: ob-sakura-scroll;
-    animation: ob-scrollbar-progress 1s linear both;
-    animation-timeline: scroll(self);
-  }
-
   /* 有界面板自身提供高度，100cqh 为 content-box；补回原生上下内边距。
      不把整个侧栏当视口：文件工具栏、搜索框、标题的高度都不属于滚动轨道。
      手机设置列表由外层 header 整体滚动，不能对其自适应高度的子列表做 size containment。 */
   :is(
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
+    :is(.workspace-leaf-content[data-type='file-explorer'], .workspace-leaf-content[data-type='file-explorer'] > .view-content) > .nav-files-container,
     .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
+    :is(.workspace-leaf-content[data-type='tag'], .workspace-leaf-content[data-type='tag'] > .view-content) > .tag-container,
+    :is(.workspace-leaf-content[data-type='search'], .workspace-leaf-content[data-type='search'] > .view-content) > .search-result-container.mod-global-search,
+    .workspace-leaf-content[data-type='backlink'] > .view-content > .backlink-pane,
+    .workspace-leaf-content[data-type='outgoing-link'] > .view-content > .outgoing-link-pane,
+    .modal.mod-settings .vertical-tab-content:is(:not(.mod-community-page), .setting-page.mod-details),
+    .is-mobile .modal.mod-settings .setting-page.vertical-tab-content.mod-community-page:not(.mod-details) .community-modal-search-results-wrapper,
     .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
     body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
     .is-phone .modal.mod-settings .vertical-tab-header
@@ -2813,7 +2972,7 @@ body:not(.is-mobile) .side-dock-ribbon-action:hover {
     container-type: size scroll-state;
   }
 
-  .workspace-leaf-content[data-type='file-explorer'] .nav-files-container {
+  :is(.workspace-leaf-content[data-type='file-explorer'], .workspace-leaf-content[data-type='file-explorer'] > .view-content) > .nav-files-container {
     /* 原生 overflow-x:hidden 仍可能被判定为 scrollable:inline，但并不绘制横向槽。
        不能扣除不存在的横向滚动条，否则变色原画会随进度错位，叠出移动重影。 */
     --ob-scrollbar-inline-gutter: 0px;
@@ -2824,20 +2983,67 @@ body:not(.is-mobile) .side-dock-ribbon-action:hover {
     --ob-scrollbar-panel-top: var(--size-4-3);
   }
 
+  /* 1.16.2 新版与真实 1.13.4/1.15.1 标签视图 .tag-container padding-top 均为 12px；
+     旧 fixture 的 .view-content.tag-container 保留 4px 默认值 */
+  :is(
+    .workspace-leaf-content[data-type='tag'] > .view-content > .tag-container,
+    .workspace-leaf-content[data-type='tag'] > .tag-container:not(.view-content)
+  ) {
+    --ob-scrollbar-panel-top: var(--size-4-3);
+  }
+
+  /* 真实 1.13.4/1.15.1 直属 .tag-container 原生为 flex: 0 1 auto，仅在启用 size containment
+     的支持分支补 flex-grow: 1 避免坍缩至 44px */
+  .workspace-leaf-content[data-type='tag'] > .tag-container:not(.view-content) {
+    flex-grow: 1;
+  }
+
   .workspace-leaf-content[data-type='bookmarks'] > .view-content {
     --ob-scrollbar-panel-bottom: var(--size-4-8);
   }
 
-  .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search {
+  :is(.workspace-leaf-content[data-type='search'], .workspace-leaf-content[data-type='search'] > .view-content) > .search-result-container.mod-global-search {
     --ob-scrollbar-panel-top: var(--size-4-3);
     --ob-scrollbar-panel-bottom: max(var(--safe-area-inset-bottom), var(--size-4-3));
   }
 
-  .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane {
+  .workspace-leaf-content[data-type='outgoing-link'] > .view-content > .outgoing-link-pane {
     --ob-scrollbar-panel-top: var(--size-4-3);
   }
 
-  /* 市场独立于 mod-settings：列表的 padding 在内层网格，详情在滚动容器自身。
+  /* 1.16 原生界面抽屉（docking 与独立侧栏 WebView）按原生底部工具栏安全让位对齐真实 padding-bottom */
+  body.has-native-chrome:is(.is-phone, .is-tablet) .workspace-drawer.is-docking {
+    --ob-scrollbar-drawer-bottom: calc(var(--native-toolbar-clearance, 76px) + var(--size-4-3));
+  }
+
+  body.has-native-chrome.keyboard-animating:is(.is-phone, .is-tablet) .workspace-drawer.is-docking,
+  body.is-sidebar-web-view.has-native-chrome.is-phone:not(.is-android) .workspace-drawer {
+    --ob-scrollbar-drawer-bottom: max(
+      calc(var(--native-toolbar-clearance, 76px) + var(--size-4-3)),
+      calc(var(--keyboard-height, 0px) + var(--mobile-toolbar-height, 0px) + var(--autoscroll-padding, 0px))
+    );
+  }
+
+  body.is-sidebar-web-view.has-native-chrome.is-phone.is-android .workspace-drawer.has-native-bottom-bar {
+    --ob-scrollbar-drawer-bottom: calc(var(--safe-area-inset-bottom) + 72px + 16px);
+  }
+
+  :is(
+    body.has-native-chrome:is(.is-phone, .is-tablet) .workspace-drawer.is-docking,
+    body.is-sidebar-web-view.has-native-chrome.is-phone:not(.is-android) .workspace-drawer,
+    body.is-sidebar-web-view.has-native-chrome.is-phone.is-android .workspace-drawer.has-native-bottom-bar
+  ) :is(
+    :is(.workspace-leaf-content[data-type='file-explorer'], .workspace-leaf-content[data-type='file-explorer'] > .view-content) > .nav-files-container,
+    :is(.workspace-leaf-content[data-type='tag'], .workspace-leaf-content[data-type='tag'] > .view-content) > .tag-container,
+    :is(.workspace-leaf-content[data-type='search'], .workspace-leaf-content[data-type='search'] > .view-content) > .search-result-container.mod-global-search,
+    .workspace-leaf-content[data-type='backlink'] > .view-content > .backlink-pane,
+    .workspace-leaf-content[data-type='outgoing-link'] > .view-content > .outgoing-link-pane,
+    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content
+  ) {
+    --ob-scrollbar-panel-bottom: var(--ob-scrollbar-drawer-bottom);
+  }
+
+  /* 桌面/旧手机市场独立于 mod-settings：列表的 padding 在内层网格，详情在滚动容器自身。
      只接管这两个有界视口，不给详情外壳或 README 内的代码块加 size containment。 */
   .modal.mod-community-modal .community-modal-search-results-wrapper {
     --ob-scrollbar-panel-top: 0px;
@@ -2852,6 +3058,13 @@ body:not(.is-mobile) .side-dock-ribbon-action:hover {
   .is-phone .modal.mod-community-modal .community-modal-info {
     --ob-scrollbar-panel-top: var(--size-4-18);
     --ob-scrollbar-panel-bottom: var(--size-4-4);
+  }
+
+  /* 1.16.2 移动端市场迁入设置子页：列表外层 overflow:hidden 已在共用选择器排除，由结果列表接管滚动；
+     详情页 .mod-details 由外层 .vertical-tab-content 滚动，内部 .community-modal-info 自适应高度不做 size containment。 */
+  .is-mobile .modal.mod-settings .setting-page.vertical-tab-content.mod-community-page:not(.mod-details) .community-modal-search-results-wrapper {
+    --ob-scrollbar-panel-top: 0px;
+    --ob-scrollbar-panel-bottom: var(--keyboard-height);
   }
 
   .modal.mod-settings .vertical-tab-content {
@@ -2886,270 +3099,22 @@ body:not(.is-mobile) .side-dock-ribbon-action:hover {
     --ob-scrollbar-panel-top: calc(var(--modal-header-height) + var(--size-4-4));
   }
 
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-thumb:vertical,
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-thumb:vertical:hover,
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-thumb:vertical:active {
-    --ob-scrollbar-horizontal-size: 0px;
+  /* 1.16 的移动布局引入 --page-side-padding。旧版也有 .setting-page-titlebar，
+     但手机上隐藏该标题并保留顶部留白，不能仅按子页节点判断。 */
+  @container style(--page-side-padding) {
+    .is-phone .modal.mod-settings .vertical-tab-content {
+      --ob-scrollbar-panel-bottom: max(
+        100px,
+        var(--safe-area-inset-bottom),
+        calc(var(--keyboard-height) + var(--mobile-toolbar-height, 0px) + var(--autoscroll-padding, 0px))
+      );
+    }
 
-    /* 18px 透明边框只为三层背景提供裁切框，不缩小原生拖动热区。
-       中段保持完整色差，两端在 SVG 内对原画做缓入/缓出；留白始终透明。
-       不在原生伪元素上用 mask/filter：部分 Chromium 内核不会绘制它们。 */
-    border: 18px solid transparent;
-    border-inline-width: 0;
-    background-image: var(--ob-scrollbar-active-top-image), var(--ob-scrollbar-active-bottom-image), var(--ob-scrollbar-active-art-image);
-    background-size:
-      18px calc(24px + round(down, calc(var(--ob-scrollbar-progress) * (round(nearest, calc(100cqh + var(--ob-scrollbar-block-inset)), 1px) - var(--ob-scrollbar-horizontal-size) - 100%)), 1px)),
-      18px calc(24px + 100% + round(down, calc(var(--ob-scrollbar-progress) * (round(nearest, calc(100cqh + var(--ob-scrollbar-block-inset)), 1px) - var(--ob-scrollbar-horizontal-size) - 100%)), 1px)),
-      18px 192px;
-    background-origin: border-box;
-    background-clip: border-box, border-box, padding-box;
-
-    /* 中段按「滑块高 − 图高」抵消位移；两端 SVG 以图像视口高度还原相同相位。
-       24px 只是 SVG 视口的透明余量，并非新图案；100% 始终取原生滑块的 border-box。 */
-    background-position:
-      center top,
-      center bottom,
-      center round(up, calc(var(--ob-scrollbar-progress) * (100% + 192px - round(nearest, calc(100cqh + var(--ob-scrollbar-block-inset)), 1px) + var(--ob-scrollbar-horizontal-size))), 1px);
-    background-repeat: no-repeat, no-repeat, repeat-y;
-  }
-
-  @container ob-sakura-scroll scroll-state(scrollable: inline) {
-    :is(
-      .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-      .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-      .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-      .workspace-leaf-content[data-type='tag'] .tag-container,
-      .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-      .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-      .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-      .modal.mod-settings .vertical-tab-content,
-      .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-      body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-      .is-phone .modal.mod-settings .vertical-tab-header
-    )::-webkit-scrollbar-thumb:vertical,
-    :is(
-      .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-      .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-      .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-      .workspace-leaf-content[data-type='tag'] .tag-container,
-      .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-      .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-      .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-      .modal.mod-settings .vertical-tab-content,
-      .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-      body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-      .is-phone .modal.mod-settings .vertical-tab-header
-    )::-webkit-scrollbar-thumb:vertical:hover,
-    :is(
-      .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-      .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-      .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-      .workspace-leaf-content[data-type='tag'] .tag-container,
-      .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-      .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-      .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-      .modal.mod-settings .vertical-tab-content,
-      .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-      body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-      .is-phone .modal.mod-settings .vertical-tab-header
-    )::-webkit-scrollbar-thumb:vertical:active {
-      --ob-scrollbar-horizontal-size: var(--ob-scrollbar-inline-gutter, var(--scrollbar-height));
+    .is-phone .modal.mod-settings.mod-sidebar-layout :is(.vertical-tab-header, .setting-page.vertical-tab-content) {
+      --ob-scrollbar-panel-top: 0px;
     }
   }
 }
-
-@supports not ((animation-timeline: scroll(self)) and (container-type: size scroll-state) and (top: round(nearest, 1px, 1px))) {
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-track:vertical {
-    background-image: none;
-  }
-
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-thumb:vertical,
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-thumb:vertical:hover,
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-thumb:vertical:active {
-    border: 5px solid transparent;
-    border-radius: 9px;
-    background-color: var(--scrollbar-thumb-bg);
-    background-clip: padding-box;
-  }
-}
-
-/* 强制颜色模式优先可辨识性，回退为系统实色滑块。 */
-@media (forced-colors: active) {
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-track-piece:vertical:decrement,
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-track-piece:vertical:increment {
-    background: transparent;
-  }
-
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-track:vertical {
-    background: Canvas;
-  }
-
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-thumb:vertical,
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-thumb:vertical:hover,
-  :is(
-    .workspace-leaf-content[data-type='markdown'] :is(.markdown-reading-view > .markdown-preview-view, .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller),
-    .workspace-leaf-content[data-type='file-explorer'] .nav-files-container,
-    .workspace-leaf-content:is([data-type='outline'], [data-type='bookmarks'], [data-type='all-properties'], [data-type='properties']) > .view-content,
-    .workspace-leaf-content[data-type='tag'] .tag-container,
-    .workspace-leaf-content[data-type='search'] .search-result-container.mod-global-search,
-    .workspace-leaf-content[data-type='backlink'] .backlink-pane,
-    .workspace-leaf-content[data-type='outgoing-link'] .outgoing-link-pane,
-    .modal.mod-settings .vertical-tab-content,
-    .modal.mod-community-modal :is(.community-modal-search-results-wrapper, .community-modal-info),
-    body:not(.is-phone) .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container, .setting-search-results),
-    .is-phone .modal.mod-settings .vertical-tab-header
-  )::-webkit-scrollbar-thumb:vertical:active {
-    border: 1px solid Canvas;
-    border-radius: 9px;
-    background: Highlight;
-    box-shadow: none;
-  }
-}
-
 
 /* --- 20.12 空状态：樱花前缀 --- */
 .empty-state-title::before {
@@ -3430,7 +3395,13 @@ body {
   --clickable-icon-radius: 8px;
   --modal-radius: 16px;
   --modal-border-width: 1px;
+  --menu-radius: 12px;
+  --menu-border-width: 1px;
+  --menu-backdrop-filter: var(--ob-glass-filter);
+  --menu-shadow: 0 12px 40px rgb(0 0 0 / 14%), var(--ob-glass-edge);
+  --suggestion-backdrop-filter: var(--ob-glass-filter);
   --prompt-border-width: 1px;
+  --stepper-radius: var(--button-radius);
   --tab-radius: 8px;
   --tab-font-weight: 500;
   --tab-outline-width: 0px;
@@ -3544,6 +3515,20 @@ body {
   /* 弹层与控件 */
   --modal-background: #342834;
   --modal-border-color: #27202A;
+  --menu-background: #3E303D;
+  --menu-background: color-mix(in srgb, #3E303D var(--ob-glass-overlay-opacity), transparent);
+  --menu-border-color: #513D50;
+  --suggestion-background: #3E303D;
+  --suggestion-background: color-mix(in srgb, #3E303D var(--ob-glass-overlay-opacity), transparent);
+  --notice-background: #3E303D;
+  --notice-background: color-mix(in srgb, #3E303D var(--ob-glass-notice-opacity), transparent);
+  --notice-color: var(--text-normal);
+  --date-picker-day-background-hover: var(--background-modifier-hover);
+  --date-picker-day-color-hover: var(--text-normal);
+  --date-picker-day-selected-background: var(--ob-interactive-accent);
+  --date-picker-day-selected-color: var(--text-on-accent);
+  --date-picker-day-selected-font-weight: var(--font-semibold);
+  --prompt-background: #3E303D;
   --prompt-background: color-mix(in srgb, #3E303D var(--ob-glass-overlay-opacity), transparent);
   --prompt-backdrop-filter: var(--ob-glass-filter);
   --prompt-border-color: #27202A;
@@ -3552,7 +3537,17 @@ body {
   --checklist-done-color: #7E6577;
   --checklist-done-decoration: line-through;
   --slider-track-background: #453343;
+  --slider-fill-background: var(--ob-interactive-accent);
   --slider-thumb-border-color: #E3B1C9;
+  --slider-thumb-background: #F5E4EC;
+  --slider-thumb-background-hover: #FFF5F8;
+  --slider-thumb-background-active: #EBC4D7;
+  --slider-thumb-shadow: 0 0 0 0.5px rgb(0 0 0 / 32%), 0 1px 4px rgb(0 0 0 / 32%);
+  --slider-thumb-shadow-hover: 0 0 0 1px color-mix(in srgb, var(--ob-interactive-accent) 45%, transparent), 0 2px 6px rgb(0 0 0 / 40%);
+  --slider-thumb-shadow-active: 0 0 0 1px var(--ob-interactive-accent), 0 2px 6px rgb(0 0 0 / 44%);
+  --stepper-background: var(--interactive-normal);
+  --stepper-background-hover: var(--interactive-hover);
+  --stepper-divider-color: var(--background-modifier-border-hover);
   --pill-background: #453343;
   --pill-background-hover: #513D50;
   --pill-color: #EBC4D7;
@@ -3659,6 +3654,20 @@ body {
   /* 弹层与控件 */
   --modal-background: #FFF;
   --modal-border-color: #E6BAC5;
+  --menu-background: #FFF8FA;
+  --menu-background: color-mix(in srgb, #FFF8FA var(--ob-glass-overlay-opacity), transparent);
+  --menu-border-color: #E6BAC5;
+  --suggestion-background: #FFF8FA;
+  --suggestion-background: color-mix(in srgb, #FFF8FA var(--ob-glass-overlay-opacity), transparent);
+  --notice-background: #FFF8FA;
+  --notice-background: color-mix(in srgb, #FFF8FA var(--ob-glass-notice-opacity), transparent);
+  --notice-color: var(--text-normal);
+  --date-picker-day-background-hover: var(--background-modifier-hover);
+  --date-picker-day-color-hover: var(--text-normal);
+  --date-picker-day-selected-background: var(--interactive-accent-hover);
+  --date-picker-day-selected-color: var(--text-on-accent);
+  --date-picker-day-selected-font-weight: var(--font-semibold);
+  --prompt-background: #FFF8FA;
   --prompt-background: color-mix(in srgb, #FFF8FA var(--ob-glass-overlay-opacity), transparent);
   --prompt-backdrop-filter: var(--ob-glass-filter);
   --prompt-border-color: #E6BAC5;
@@ -3667,7 +3676,17 @@ body {
   --checklist-done-color: #BFA4AE;
   --checklist-done-decoration: line-through;
   --slider-track-background: #F5C4D3;
+  --slider-fill-background: var(--ob-interactive-accent);
   --slider-thumb-border-color: #C45A6D;
+  --slider-thumb-background: #FFF;
+  --slider-thumb-background-hover: #FFF8FA;
+  --slider-thumb-background-active: #FCE8EE;
+  --slider-thumb-shadow: 0 0 0 1px color-mix(in srgb, var(--ob-interactive-accent) 42%, transparent), 0 1px 4px rgb(94 58 70 / 18%);
+  --slider-thumb-shadow-hover: 0 0 0 1.5px var(--ob-interactive-accent), 0 2px 6px rgb(94 58 70 / 24%);
+  --slider-thumb-shadow-active: 0 0 0 1.5px var(--interactive-accent-hover), 0 2px 6px rgb(94 58 70 / 28%);
+  --stepper-background: var(--interactive-normal);
+  --stepper-background-hover: var(--interactive-hover);
+  --stepper-divider-color: var(--background-modifier-border);
   --pill-background: #FDE4EC;
   --pill-background-hover: #FAD6E2;
   --pill-color: #76515C;
@@ -3795,6 +3814,11 @@ body.is-mobile .workspace > .workspace-split.mod-root {
 /* 手机原生 root 顶部不叠加安全区，保留其与平板不同的导航栏布局。 */
 body.is-mobile.is-phone .workspace > .workspace-split.mod-root {
   padding-top: var(--ob-card-gap);
+}
+
+/* Android 原生界面在 root 右侧按原生规则留安全区，叠加卡距保持对称。 */
+body.is-mobile.has-native-chrome.is-phone.is-android .workspace > .workspace-split.mod-root {
+  padding-right: calc(var(--safe-area-inset-right, 0px) + var(--ob-card-gap));
 }
 
 /* 在已有裁切的窗格层统一收口标签栏与内容背景；兼容 root 直接挂 leaf。

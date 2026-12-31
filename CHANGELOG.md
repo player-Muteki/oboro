@@ -7,6 +7,24 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-31
+
+### Added
+
+- 适配 Obsidian 1.16.2 的日期和时间选择器、字号与缩进步进器。提高日期和时间弹窗的背景不透明度，在关闭透明效果、系统减少透明度或缺少模糊支持时使用实色。
+- 为原生手机界面、独立弹窗和侧栏提供主题配色。格式键盘的标注菜单与笔记中的标注共用调色板，网页界面继续支持壁纸和玻璃效果。
+- 为桌面和旧版移动市场的列表、详情添加樱枝滚动条，并支持 1.16.2 移动版设置内的主题与插件市场。
+
+### Fixed
+
+- 提高浅深色开关的滑块对比度，保留旧版滑条。修复标注图标使标题与正文相差 6px 的问题，兼顾从右向左的文字。`no-icon` 仅隐藏当前标注的图标，嵌套标注保持原样。
+- 统一阅读和实时预览的脚注引用与行内代码样式，修复粗体行内代码的透明填充，保留代码块光带和语言胶囊。深色反转图片沿用 Obsidian 的原生滤镜。
+- 修正标签面板在旧版塌缩及新版樱枝高亮错位的问题。按实际滚动层计算手机设置、键盘和原生侧栏的可视高度，避免市场列表与外层重复装饰。
+
+### Changed
+
+- 浏览器回归覆盖两套市场布局、新旧标签层级、原生界面变量、明暗色控件、减少透明度和强制颜色。独立会话在多次命令间保持相同启动参数。
+
 ### Documentation
 
 - 更新 0.3.2 明暗模式实装截图：测试库安装 Style Settings，沿用日常配置的樱花背景、字体和玻璃参数；重制宣传图，新增樱枝四色原画细节图、截图参数记录及配图生成脚本。
@@ -278,7 +296,8 @@ Oboro（朧樱）首个公开版本，自 Sakura Macaron 更名而来。
 - 移动端适配：`(hover: none)` 下背景回退为随内容定位。
 - 工程：stylelint（官方 obsidianmd 规则）+ GitHub Actions lint / 自动发版工作流 + 一键安装脚本。
 
-[Unreleased]: https://github.com/player-Muteki/oboro/compare/0.3.2...HEAD
+[Unreleased]: https://github.com/player-Muteki/oboro/compare/0.4.0...HEAD
+[0.4.0]: https://github.com/player-Muteki/oboro/releases/tag/0.4.0
 [0.3.2]: https://github.com/player-Muteki/oboro/releases/tag/0.3.2
 [0.3.1]: https://github.com/player-Muteki/oboro/releases/tag/0.3.1
 [0.3.0]: https://github.com/player-Muteki/oboro/releases/tag/0.3.0

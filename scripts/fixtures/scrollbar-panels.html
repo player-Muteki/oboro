@@ -1,47 +1,100 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Oboro panel scrollbar regression</title>
-<!-- Minimal native layout rules, before the theme, matching Obsidian 1.14.x. -->
+<!-- Simplified native layout rules, before the theme, covering Obsidian 1.14.x + 1.16.2. -->
 <style id="native">
 * { box-sizing:border-box; }
-body { --size-4-1:4px;--size-4-2:8px;--size-4-3:12px;--size-4-4:16px;--size-4-6:24px;--size-4-8:32px;--size-4-12:48px;--size-4-16:64px;--size-4-18:72px;--scrollbar-width:12px;--scrollbar-height:12px;--safe-area-inset-bottom:0px;--keyboard-height:0px;--modal-header-height:44px; }
+body { --size-4-1:4px;--size-4-2:8px;--size-4-3:12px;--size-4-4:16px;--size-4-6:24px;--size-4-8:32px;--size-4-12:48px;--size-4-16:64px;--size-4-18:72px;--scrollbar-width:12px;--scrollbar-height:12px;--safe-area-inset-bottom:0px;--safe-area-inset-left:0px;--safe-area-inset-right:0px;--keyboard-height:0px;--modal-header-height:44px;--mobile-toolbar-height:48px;--autoscroll-padding:16px;--page-side-padding:16px;--setting-group-center-offset:0px; }
 body.styled-scrollbars ::-webkit-scrollbar {width:12px;height:12px;}
 .workspace-leaf-content {width:100%;height:100%;overflow:hidden;display:flex;flex-direction:column;}
 .view-content {height:100%;width:100%;overflow:auto;padding:12px;padding-bottom:max(var(--safe-area-inset-bottom),32px);}
+.nav-header {flex:0 0 auto;padding:6px 12px;font-size:12px;}
+.nav-header.mod-no-buttons {padding:0;min-height:0;}
+/* 1.16.2 wraps file-explorer, search, tag, backlink, outgoing-link inside leaf > .view-content. */
+.workspace-leaf-content:is([data-type="backlink"],[data-type="outgoing-link"],[data-type="file-explorer"],[data-type="search"],[data-type="tag"]) > .view-content:not(.tag-container) {padding:0;overflow:hidden;display:flex;flex-direction:column;}
 .nav-files-container {flex-grow:1;overflow:hidden auto;padding:4px 12px max(var(--safe-area-inset-bottom),24px);}
-.workspace-drawer-active-tab-content .nav-files-container {padding-top:12px;}
+.workspace-drawer-active-tab-container {display:flex;flex-direction:column;height:100%;}
+.workspace-drawer-active-tab-content {flex:1 0 0;overflow:auto;display:flex;padding:0;min-height:0;}
+.workspace-drawer-active-tab-content > * {flex:1 0 0;width:100%;height:100%;}
+.workspace-drawer-active-tab-content .view-content {padding-top:4px;height:100%;}
+.workspace-drawer-active-tab-content .nav-files-container,
+.workspace-drawer-active-tab-container .workspace-drawer-active-tab-content .nav-files-container {padding-top:12px;}
 .workspace-leaf-content:is([data-type="outline"],[data-type="all-properties"],[data-type="properties"]) .view-content {padding-top:4px;}
 .workspace-leaf-content[data-type="bookmarks"] .view-content {padding:4px 12px 32px;}
-.tag-container {padding:4px 12px max(var(--safe-area-inset-bottom),32px);overflow:auto;}
+.tag-container {padding:12px 12px max(var(--safe-area-inset-bottom),32px);overflow:auto;}
+.view-content > .tag-container {flex-grow:1;}
+.view-content.tag-container {padding-top:4px;}
 .search-result-container {padding:12px 12px 16px;position:relative;flex:1 0 0;}
 .search-result-container.mod-global-search {overflow-y:auto;padding-bottom:max(var(--safe-area-inset-bottom),12px);}
-.workspace-leaf-content:is([data-type="backlink"],[data-type="outgoing-link"]) .view-content {padding:0;overflow:hidden;display:flex;flex-direction:column;}
 .backlink-pane,.outgoing-link-pane {overflow-y:auto;flex:1 0 0;padding:4px 12px max(var(--safe-area-inset-bottom),32px);}
 .outgoing-link-pane {padding-top:12px;}
-.modal.mod-settings .vertical-tab-header {display:flex;flex-direction:column;overflow:hidden;}
+/* 1.16.2 native chrome docking drawer bottom clearance (+ keyboard-animating branch). */
+body.has-native-chrome:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content .nav-files-container,
+body.has-native-chrome:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content .tag-container,
+body.has-native-chrome:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content[data-type="search"] .search-result-container,
+body.has-native-chrome:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content[data-type="backlink"] .backlink-pane,
+body.has-native-chrome:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content[data-type="outgoing-link"] .outgoing-link-pane,
+body.has-native-chrome:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content:not([data-type="file-explorer"],[data-type="search"],[data-type="tag"],[data-type="backlink"],[data-type="outgoing-link"]) > .view-content {padding-bottom:calc(var(--native-toolbar-clearance,76px) + var(--size-4-3));}
+body.has-native-chrome.keyboard-animating:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content .nav-files-container,
+body.has-native-chrome.keyboard-animating:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content .tag-container,
+body.has-native-chrome.keyboard-animating:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content[data-type="search"] .search-result-container,
+body.has-native-chrome.keyboard-animating:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content[data-type="backlink"] .backlink-pane,
+body.has-native-chrome.keyboard-animating:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content[data-type="outgoing-link"] .outgoing-link-pane,
+body.has-native-chrome.keyboard-animating:is(.is-phone,.is-tablet) .workspace-drawer.is-docking .workspace-leaf-content:not([data-type="file-explorer"],[data-type="search"],[data-type="tag"],[data-type="backlink"],[data-type="outgoing-link"]) > .view-content {padding-bottom:max(calc(var(--native-toolbar-clearance,76px) + var(--size-4-3)),calc(var(--keyboard-height) + var(--mobile-toolbar-height) + var(--autoscroll-padding)));}
+/* Settings modal: 1.14.x desktop/tablet + 1.16.2 phone structure. */
+.modal.mod-settings .modal-content {height:100%;display:flex;position:relative;min-height:0;}
+.setting-tab-screen {position:relative;width:100%;height:100%;}
+.setting-screen-title {display:none;}
+.setting-page-titlebar {position:sticky;top:0;z-index:1;display:flex;align-items:center;height:36px;flex:0 0 36px;padding:12px 12px 0;}
+.setting-page-content {margin-top:12px;}
+.modal.mod-settings .vertical-tab-header {display:flex;flex-direction:column;overflow:hidden;width:100%;height:100%;}
 .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container,.setting-search-results) {overflow-y:auto;flex:1 1 0%;min-height:0;padding:0 12px 12px;}
 .modal.mod-settings .vertical-tab-header .setting-search-results {padding:12px;}
-.vertical-tab-content {height:100%;overflow-y:auto;padding:48px 48px max(var(--keyboard-height),64px);container-type:inline-size;}
+.vertical-tab-content {width:100%;height:100%;overflow-y:auto;padding:48px 48px max(var(--keyboard-height),64px);container-type:inline-size;}
 .setting-page.vertical-tab-content {padding-top:0;}
-.is-phone .modal.mod-settings .vertical-tab-header {overflow:auto;flex-grow:1;height:100%;}
+.modal.mod-settings .setting-page.vertical-tab-content {padding-inline:0;}
+.is-phone .modal.mod-settings .vertical-tab-header {overflow:auto;flex-grow:1;height:100%;min-width:100%;width:100%;}
 .is-phone .modal.mod-settings .vertical-tab-header :is(.vertical-tab-header-group-container,.setting-search-results) {flex:0 0 auto;overflow:initial;}
 .is-phone .modal.mod-settings .vertical-tab-header .vertical-tab-header-group-container {padding:0;}
 .is-phone .modal.mod-settings .vertical-tab-header::after {content:"";display:block;flex:0 0 auto;height:max(var(--keyboard-height),100px);}
-.is-phone .modal.mod-settings .vertical-tab-content {padding-inline:16px;padding-bottom:max(100px,var(--safe-area-inset-bottom));}
-.is-phone .modal.mod-sidebar-layout :is(.vertical-tab-header,.vertical-tab-content) {padding-top:calc(var(--modal-header-height) + 16px);}
-/* Marketplace scrollports from Obsidian 1.14.x: controls/titlebar stay outside the track. */
-.mod-community-modal .modal-content {height:100%;display:flex;min-height:0;}
+.is-phone .modal.mod-settings .vertical-tab-content {padding-inline:max(var(--page-side-padding),var(--safe-area-inset-left)) max(var(--page-side-padding),var(--safe-area-inset-right));padding-bottom:max(100px,var(--safe-area-inset-bottom),calc(var(--keyboard-height) + var(--mobile-toolbar-height) + var(--autoscroll-padding)));}
+.is-phone .modal.mod-settings .setting-page > .setting-page-content {padding-inline:0;}
+.is-phone .modal.mod-settings.mod-sidebar-layout .setting-screen-title,
+.is-phone .modal.mod-settings.mod-sidebar-layout .setting-page-titlebar {position:sticky;top:0;z-index:1;display:flex;align-items:flex-end;justify-content:center;flex-shrink:0;height:var(--modal-header-height);margin-bottom:var(--size-4-4);padding:0 20px 16px;}
+.is-phone .modal.mod-settings.mod-sidebar-layout .setting-tab-screen > .setting-screen-title {position:absolute;inset-inline:0;}
+.is-phone .modal.mod-sidebar-layout .modal-content > * {width:100%;height:100%;position:absolute;top:0;left:0;right:0;}
+.is-phone .modal.mod-sidebar-layout .modal-content :is(.vertical-tab-header,.vertical-tab-content) {padding-top:calc(var(--modal-header-height) + var(--size-4-4));}
+.is-phone .modal.mod-settings.mod-sidebar-layout .modal-content :is(.vertical-tab-header,.setting-page.vertical-tab-content) {padding-top:0;}
+/* 1.13–1.15 include a hidden titlebar. Its presence alone does not identify 1.16. */
+.legacy-settings {--page-side-padding: initial;}
+.is-phone .modal.mod-settings.mod-sidebar-layout.legacy-settings .setting-page-titlebar {display:none;}
+.is-phone .modal.mod-settings.mod-sidebar-layout.legacy-settings .modal-content .setting-page.vertical-tab-content {
+ padding-top:calc(var(--modal-header-height) + var(--size-4-4));
+ padding-bottom:max(100px,var(--safe-area-inset-bottom));
+ padding-inline:var(--size-4-4);
+}
+/* 1.16.2 mobile & tablet marketplace inside settings (.setting-page.mod-community-page). */
+.is-mobile .setting-page.mod-community-page:not(.mod-details) {display:flex;flex-direction:column;overflow:hidden;padding-bottom:0;}
+.is-mobile .setting-page.mod-community-page:not(.mod-details) > .setting-page-content {display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin-top:0;padding-inline:0;}
+.is-mobile .setting-page.mod-community-page .community-modal-sidebar {display:flex;flex-direction:column;flex:1 1 auto;min-height:0;min-width:0;padding:0;}
+.is-mobile .setting-page.mod-community-page .community-modal-controls {flex:0 0 auto;padding:0 12px 12px;}
+.is-tablet .setting-page.mod-community-page .community-modal-controls {padding-top:12px;border-bottom:1px solid #888;}
+.is-mobile .setting-page.mod-community-page .community-modal-search-results-wrapper {flex:1 1 auto;min-height:0;overflow:auto;border-top:none;padding-top:0;padding-bottom:var(--keyboard-height);contain:strict;}
+.is-mobile .setting-page.mod-community-page .community-modal-search-results {display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;padding:16px 0 max(16px,var(--safe-area-inset-bottom));}
+.is-mobile .setting-page.mod-community-page .community-modal-details {flex:0 0 auto;padding:0;border:none;overflow:visible;}
+.is-mobile .setting-page.mod-community-page .community-modal-info {flex:0 0 auto;overflow-y:visible;padding:0 0 16px;display:flex;flex-direction:column;gap:16px;}
+/* Legacy / desktop marketplace (.modal.mod-community-modal): controls/titlebar stay outside the track. */
+.mod-community-modal .modal-content {height:100%;display:flex;position:relative;min-height:0;}
 .mod-community-modal .modal-sidebar {display:flex;flex-direction:column;width:100%;height:100%;}
-.community-modal-controls {flex:0 0 auto;padding:12px;}
-.community-modal-search-results-wrapper {flex:1 0 auto;overflow:auto;border-top:1px solid #888;contain:strict;}
-.community-modal-search-results {display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;padding:12px;}
-.community-modal-details {flex:1 1 820px;overflow:auto;display:flex;flex-direction:column;min-width:0;}
-.community-modal-info {flex:1 1 0px;overflow-y:auto;padding:32px 64px;display:flex;flex-direction:column;gap:16px;}
-.setting-page-titlebar {height:36px;flex:0 0 36px;}
-.is-phone .community-modal-controls {padding-top:72px;}
-.is-phone .community-modal-search-results {gap:8px;padding:16px;}
-.is-phone .community-modal-info {padding:72px 16px 16px;}
-.is-phone .community-modal-details {padding:16px;}
+.mod-community-modal .community-modal-controls {flex:0 0 auto;padding:12px;}
+.mod-community-modal .community-modal-search-results-wrapper {flex:1 0 auto;overflow:auto;border-top:1px solid #888;contain:strict;}
+.mod-community-modal .community-modal-search-results {display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;padding:12px;}
+.mod-community-modal .community-modal-details {flex:1 1 820px;overflow:auto;display:flex;flex-direction:column;min-width:0;}
+.mod-community-modal .community-modal-info {flex:1 1 0px;overflow-y:auto;padding:32px 64px;display:flex;flex-direction:column;gap:16px;}
+.is-phone .mod-community-modal .community-modal-controls {padding-top:72px;}
+.is-phone .mod-community-modal .community-modal-search-results {gap:8px;padding:16px;}
+.is-phone .mod-community-modal .community-modal-info {padding:72px 16px 16px;}
+.is-phone .mod-community-modal .community-modal-details {padding:16px;}
 </style>
 <link id="theme" rel="stylesheet" href="../../theme.css">
 <style id="fixture">
@@ -49,55 +102,80 @@ body {margin:0;padding:20px;background:linear-gradient(25deg,#f5edf8,#d9e5ee);}
 body.theme-dark {background:linear-gradient(25deg,#293947,#573c56);}
 #panels {display:grid;grid-template-columns:repeat(4,260px);gap:16px;}
 .panel {height:var(--test-height,370.375px);min-width:0;overflow:hidden;position:relative;isolation:isolate;}
+.panel[hidden] {display:none;}
 /* Only constrain the fixture's outer surface, never its scrollports. */
 .panel.modal {display:block;max-width:none;min-width:0;padding:0;border:0;box-shadow:none;background:transparent;}
+.panel.modal[hidden] {display:none;}
+.panel.workspace-drawer {width:auto;max-width:none;border:0;box-shadow:none;background:transparent;}
 .panel .header {height:37px;flex:0 0 37px;padding:8px;font-size:12px;}
-.panel > .vertical-tab-header {width:100%;min-width:0;max-width:none;height:100%;}
+.panel .modal-content > .vertical-tab-header {width:100%;min-width:0;max-width:none;height:100%;}
 .panel .entry {height:31px;min-height:31px;margin:0;padding:3px;white-space:nowrap;font-size:12px;}
 .panel .wide {width:700px;height:1px;}
 .panel .markdown-reading-view,.panel .cm-editor {height:100%;padding:0;}
 .panel .markdown-preview-view,.panel .cm-scroller {height:100%;overflow:auto;padding:32px;}
 .panel .cm-editor {display:block;}
-.panel .internal-scroll {height:70px;overflow:auto;}
+.panel .internal-scroll {height:56px;flex:0 0 56px;overflow:auto;}
 </style>
 <body class="theme-light styled-scrollbars">
 <div id="panels"></div>
 <script>
 const entries = n => Array.from({length:n},(_,i)=>`<div class="entry">${i+1}. 樱花面板 · 原生滚动</div>`).join('');
+const panels = document.getElementById('panels');
+
+// 1.14.x baseline panel cases (preserved) + 1.16.2 leaf > .view-content scrollers.
 const cases = [
  ['files','file-explorer','nav-files-container',true],
+ ['files-1162','file-explorer','view-content',false,'nav-files-container','nav-header'],
  ['outline','outline','view-content',true],
  ['tags','tag','view-content tag-container',true],
+ ['tags-legacy','tag','tag-container',true],
+ ['tags-1162','tag','view-content',false,'tag-container','nav-header'],
  ['bookmarks','bookmarks','view-content',true],
  ['all-properties','all-properties','view-content',true],
  ['properties','properties','view-content',true],
  ['search','search','search-result-container mod-global-search',true],
+ ['search-1162','search','view-content',false,'search-result-container mod-global-search','nav-header'],
  ['backlinks','backlink','view-content',true,'backlink-pane'],
  ['outgoing','outgoing-link','view-content',true,'outgoing-link-pane'],
  ['settings','settings','vertical-tab-content',false],
  ['setting-page','settings','setting-page vertical-tab-content',false],
+ ['legacy-setting-page','settings','setting-page vertical-tab-content',false],
  ['settings-list','settings-list','vertical-tab-header-group-container',true],
  ['settings-search','settings-list','setting-search-results',true],
  ['short','file-explorer','nav-files-container',true],
  ['docked-note','markdown','markdown-preview-view',false],
  ['docked-editor','markdown','cm-scroller',false]
 ];
-for (const [id,type,cls,header,inner] of cases) {
+for (const [id,type,cls,header,inner,innerHeader] of cases) {
  const section = document.createElement('section');section.className='panel';
  const count=id==='short'?1:55;
  let content=`<div id="${id}" data-scroll class="${inner||cls}">${entries(count)}</div>`;
- if(inner) content=`<div class="${cls}">${content}</div>`;
+ if(inner) {
+  const ih = innerHeader ? `<div class="${innerHeader}"><div class="nav-buttons-container">${type}</div></div>` : '';
+  content=`<div class="${cls}">${ih}${content}</div>`;
+ }
  if(type==='markdown') {
   content=id==='docked-editor'?`<div class="markdown-source-view mod-cm6" style="height:100%"><div class="cm-editor">${content}</div></div>`:`<div class="markdown-reading-view">${content}</div>`;
  }
  if(type==='settings-list') {
   section.classList.add('modal','mod-settings');
-  content=`<div class="vertical-tab-header" ${id==='settings-list'?'id="phone-settings" data-phone-scroll':''}><div class="header">Settings navigation</div>${content}</div>`;
- } else if(type==='settings') section.classList.add('modal','mod-settings');
- else content=`<div class="workspace-leaf-content" data-type="${type}">${header?'<div class="header">'+type+'</div>':''}${content}</div>`;
- section.innerHTML=content;document.getElementById('panels').append(section);
+  const hid = id==='settings-list' ? 'phone-settings' : 'phone-search-header';
+  content=`<div class="modal-content"><div class="vertical-tab-header" id="${hid}" data-phone-scroll><div class="setting-screen-title"><div class="setting-page-title">Settings</div></div><div class="header">Settings navigation</div>${content}</div></div>`;
+ } else if(type==='settings') {
+  section.classList.add('modal','mod-settings');
+  if(id==='legacy-setting-page') section.classList.add('legacy-settings');
+  if(cls.includes('setting-page')) {
+   content=`<div class="modal-content"><div id="${id}" data-scroll class="${cls}"><div class="setting-page-titlebar"><div class="setting-page-title">Setting subpage</div></div><div class="setting-page-content">${entries(count)}</div></div></div>`;
+  } else {
+   content=`<div class="modal-content"><div class="setting-tab-screen"><div class="setting-screen-title"><div class="setting-page-title">General</div></div>${content}</div></div>`;
+  }
+ } else {
+  content=`<div class="workspace-leaf-content" data-type="${type}">${header?'<div class="header">'+type+'</div>':''}${content}</div>`;
+ }
+ section.innerHTML=content;panels.append(section);
 }
-// Both markets share the same scrollports, independently of the settings modal.
+
+// Legacy / desktop marketplace (.modal.mod-community-modal): preserved for both plugin and theme.
 for (const market of ['plugin','theme']) for (const details of [false,true]) {
  const section=document.createElement('section');
  section.className=`panel modal mod-community-modal mod-sidebar-layout mod-community-${market}`;
@@ -106,10 +184,51 @@ for (const market of ['plugin','theme']) for (const details of [false,true]) {
  section.innerHTML=`<div class="modal-content">${details
   ? `<div class="community-modal-details"><div class="setting-page-titlebar">Details · Back</div><div id="${id}" data-scroll class="community-modal-info"><div class="community-modal-readme">${entries(55)}${nested}</div></div></div>`
   : `<div class="modal-sidebar"><div class="community-modal-controls">Search · Sort · Filter</div><div id="${id}" data-scroll class="community-modal-search-results-wrapper"><div class="community-modal-search-results">${entries(55)}</div></div></div>`}</div>`;
- document.getElementById('panels').append(section);
+ panels.append(section);
 }
+
+// 1.16.2 mobile & tablet marketplace inside settings (.setting-page.vertical-tab-content.mod-community-page).
+for (const market of ['plugin','theme']) {
+ // List: outer .setting-page has overflow:hidden and must not get size containment; inner wrapper scrolls.
+ const listSec=document.createElement('section');
+ listSec.className='panel modal mod-settings';
+ listSec.dataset.mobileOnly='';
+ listSec.innerHTML=`<div class="modal-content"><div id="mobile-market-${market}-list-page" class="setting-page vertical-tab-content mod-community-page mod-community-${market}"><div class="setting-page-titlebar"><div class="setting-page-title">Community ${market}s</div></div><div class="setting-page-content"><div class="modal-sidebar community-modal-sidebar"><div class="community-modal-controls">Search · Sort · Filter</div><div id="mobile-market-${market}-list" data-scroll class="community-modal-search-results-wrapper"><div class="community-modal-search-results">${entries(55)}</div></div></div></div></div></div>`;
+ panels.append(listSec);
+
+ // Details (.mod-details): outer .setting-page scrolls; inner .community-modal-info stays auto-height.
+ const detailSec=document.createElement('section');
+ detailSec.className='panel modal mod-settings';
+ detailSec.dataset.mobileOnly='';
+ const nested=`<pre id="mobile-${market}-readme-code" class="internal-scroll">${'code\n'.repeat(12)}</pre>`;
+ detailSec.innerHTML=`<div class="modal-content"><div id="mobile-market-${market}-details" data-scroll class="setting-page vertical-tab-content mod-community-page mod-community-${market} mod-details"><div class="setting-page-titlebar"><div class="setting-page-title">Details · Back</div></div><div class="setting-page-content"><div class="community-modal-details"><div id="mobile-market-${market}-info" class="community-modal-info"><div class="community-modal-readme">${entries(55)}${nested}</div></div></div></div></div></div>`;
+ panels.append(detailSec);
+}
+
+// 1.16.2 native-chrome docking drawer (.workspace-drawer.is-docking) with .nav-header.mod-no-buttons.
+const dockingCases = [
+ ['docking-files','file-explorer','view-content','nav-files-container'],
+ ['docking-tags','tag','view-content','tag-container'],
+ ['docking-search','search','view-content','search-result-container mod-global-search'],
+ ['docking-backlinks','backlink','view-content','backlink-pane'],
+ ['docking-outgoing','outgoing-link','view-content','outgoing-link-pane'],
+ ['docking-outline','outline','view-content',null],
+ ['docking-bookmarks','bookmarks','view-content',null]
+];
+for (const [id,type,cls,inner] of dockingCases) {
+ const section=document.createElement('section');
+ section.className='panel workspace-drawer is-docking';
+ section.dataset.dockingOnly='';
+ const navHeader='<div class="nav-header mod-no-buttons"><div class="nav-buttons-container"></div></div>';
+ const leafBody = inner
+  ? `<div class="${cls}">${navHeader}<div id="${id}" data-scroll class="${inner}">${entries(55)}</div></div>`
+  : `${navHeader}<div id="${id}" data-scroll class="${cls}">${entries(55)}</div>`;
+ section.innerHTML=`<div class="workspace-drawer-active-tab-container"><div class="workspace-drawer-active-tab-content"><div class="workspace-leaf-content" data-type="${type}">${leafBody}</div></div></div>`;
+ panels.append(section);
+}
+
 // Autosizing/nested and unsupported/plugin scrollports must keep native sizing.
 const untouched=document.createElement('section');untouched.className='panel';
-untouched.innerHTML=`<div class="workspace-leaf-content" data-type="markdown"><div class="internal-query"><div id="embedded-query" class="search-result-container" style="overflow:auto;max-height:100px">${entries(8)}</div></div><pre id="code-scroll" class="internal-scroll">${'code\n'.repeat(12)}</pre><div id="embedded-backlinks" class="embedded-backlinks internal-scroll"><div class="backlink-pane">${entries(8)}</div></div></div>`;
-document.getElementById('panels').append(untouched);
+untouched.innerHTML=`<div class="workspace-leaf-content" data-type="markdown"><div class="internal-query" style="flex:0 0 auto"><div id="embedded-query" class="search-result-container" style="overflow:auto;max-height:60px">${entries(8)}</div></div><pre id="code-scroll" class="internal-scroll">${'code\n'.repeat(12)}</pre><div id="embedded-backlinks" class="embedded-backlinks internal-scroll"><div class="backlink-pane">${entries(8)}</div></div><div class="workspace-leaf-content" data-type="custom-plugin" style="height:64px;flex:0 0 64px"><div id="plugin-view" class="view-content">${entries(8)}</div></div></div>`;
+panels.append(untouched);
 </script>

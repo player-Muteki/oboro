@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oboro 1.16.2 interface regression</title>
+<style id="obsidian-1162-baseline">
+/* Simplified representative Obsidian 1.16.2 native defaults (loaded before theme.css). */
+body {
+  --size-4-2: 8px;
+  --radius-s: 4px;
+  --radius-m: 8px;
+  --icon-size: 16px;
+  --input-height: 30px;
+  --safe-area-inset-top: 0px;
+  --safe-area-inset-right: 0px;
+  --safe-area-inset-bottom: 0px;
+  --safe-area-inset-left: 0px;
+  --view-header-height: 40px;
+  --view-top-inset: var(--safe-area-inset-top);
+  --mobile-sidebar-background: var(--background-primary);
+  --menu-background: var(--background-secondary);
+  --menu-border-width: 1px;
+  --menu-border-color: var(--background-modifier-border-hover);
+  --menu-backdrop-filter: none;
+  --date-picker-day-selected-background: var(--interactive-accent);
+  --date-picker-day-selected-color: var(--text-on-accent);
+  --toggle-border-width: 2px;
+  --toggle-width: 32px;
+  --toggle-background: var(--background-modifier-border-hover);
+  --toggle-thumb-color: #ffffff;
+  --toggle-thumb-height: 16px;
+  --toggle-thumb-width: 16px;
+  --stepper-background: var(--interactive-normal);
+  --stepper-button-width: calc(var(--input-height) * 1.5);
+  --stepper-divider-color: rgba(var(--mono-rgb-100), 0.15);
+  --callout-default: var(--color-blue);
+  --callout-info: var(--color-blue);
+  --callout-summary: var(--color-cyan);
+  --callout-tip: var(--color-cyan);
+  --callout-success: var(--color-green);
+  --callout-question: var(--color-orange);
+  --callout-warning: var(--color-orange);
+  --callout-error: var(--color-red);
+  --callout-example: var(--color-purple);
+  --callout-quote: #9e9e9e;
+  --code-padding-y: 16px;
+  --code-inline-radius: var(--radius-s);
+  --footnote-color: inherit;
+  --footnote-ref-color: var(--text-muted);
+  --footnote-ref-background: var(--background-primary-alt);
+  --footnote-ref-radius: 2em;
+  --notice-background: rgba(0, 0, 0, 0.9);
+  margin: 16px;
+  font: 16px/1.5 sans-serif;
+  background-color: var(--background-primary);
+  color: var(--text-normal);
+}
+.is-mobile { --view-header-height: 52px; --input-height: 44px; --menu-backdrop-filter: blur(10px); }
+.is-phone { --view-header-height: 44px; --view-top-inset: var(--safe-area-inset-top); }
+button {
+  display: inline-flex; align-items: center; justify-content: center; border: 0;
+  height: var(--input-height); padding: 4px 12px; border-radius: var(--button-radius, 4px);
+  background-color: var(--interactive-normal); color: var(--text-normal); font: 13px inherit;
+}
+svg.svg-icon { width: var(--icon-size); height: var(--icon-size); display: block; }
+.date-input-popup {
+  position: static; width: max-content; padding: 6px; color: var(--text-normal);
+  background-color: var(--menu-background); border-radius: var(--radius-m);
+  border: var(--menu-border-width) solid var(--menu-border-color);
+  -webkit-backdrop-filter: var(--menu-backdrop-filter); backdrop-filter: var(--menu-backdrop-filter);
+}
+.date-picker-weekday { color: var(--text-muted); font-size: 12px; }
+.date-picker-day-today { color: var(--text-accent); font-weight: 600; }
+.date-picker-day-selected, .time-picker-item.is-selected {
+  background-color: var(--date-picker-day-selected-background); color: var(--date-picker-day-selected-color);
+}
+.setting-item { display: flex; align-items: center; gap: 12px; padding: 8px; background-color: var(--background-primary); }
+.checkbox-container {
+  position: relative; display: inline-block; width: var(--toggle-width);
+  height: calc(var(--toggle-thumb-height) + var(--toggle-border-width) * 2);
+  background: var(--toggle-background); border-radius: 24px;
+}
+.checkbox-container::after {
+  content: ""; position: absolute; inset-block: 0; left: 0; margin-block: auto;
+  width: var(--toggle-thumb-width); height: var(--toggle-thumb-height);
+  translate: var(--toggle-border-width); background: var(--toggle-thumb-color); border-radius: 24px;
+}
+.checkbox-container.is-enabled { background: var(--toggle-background-enabled, var(--interactive-accent)); }
+.checkbox-container.is-enabled::after {
+  translate: calc(var(--toggle-width) - var(--toggle-thumb-width) - var(--toggle-border-width));
+}
+@media (forced-colors: active) {
+  .checkbox-container, .checkbox-container::after { outline: 1px solid ButtonBorder; }
+  .checkbox-container.is-enabled { background-color: SelectedItem; }
+}
+.stepper-value { color: var(--text-normal); font-size: 13px; }
+.stepper { position: relative; display: inline-flex; height: var(--input-height); border-radius: var(--button-radius, 4px); }
+.stepper .stepper-button {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: var(--stepper-button-width); height: 100%; padding: 0; border-radius: 0;
+  background-color: var(--stepper-background); color: var(--text-normal);
+}
+.stepper .stepper-button:first-child { border-start-start-radius: var(--button-radius, 4px); border-end-start-radius: var(--button-radius, 4px); }
+.stepper .stepper-button:last-child { border-start-end-radius: var(--button-radius, 4px); border-end-end-radius: var(--button-radius, 4px); }
+.stepper .stepper-button + .stepper-button::before {
+  content: ""; position: absolute; inset-inline-start: 0; inset-block: 25%;
+  width: 1px; background-color: var(--stepper-divider-color);
+}
+.callout { --callout-color: var(--callout-default); padding: 16px; border-radius: var(--radius-m); }
+.callout-title { display: flex; gap: var(--size-4-2); color: var(--callout-color); }
+.callout-icon { flex: 0 0 auto; display: flex; align-items: center; }
+.callout-content:where(.callout-title:dir(ltr) + *) { padding-left: var(--callout-content-indent, calc(var(--icon-size) + var(--size-4-2))); }
+.callout-content:where(.callout-title:dir(rtl) + *) { padding-right: var(--callout-content-indent, calc(var(--icon-size) + var(--size-4-2))); }
+.callout-content > p { margin: 4px 0 0; }
+.markdown-rendered a { color: var(--text-accent); }
+.markdown-rendered code,
+.cm-s-obsidian .cm-inline-code:not(.cm-hmd-indented-code):not(.cm-formatting) {
+  color: var(--code-normal); background-color: var(--code-inline-background, var(--code-background));
+  border-radius: var(--code-inline-radius); padding: 0.15em 0.3em;
+}
+.cm-s-obsidian .cm-inline-code.legacy:not(.cm-formatting) { border-radius: var(--code-radius); }
+.markdown-rendered pre { position: relative; padding: var(--code-padding-y) 20px; background-color: var(--code-background); border-radius: var(--radius-m); }
+.markdown-rendered pre code { border: none; border-radius: 0; padding: 0; background-color: transparent; }
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock { color: var(--code-normal); background-color: var(--code-background); padding-inline: 20px; }
+.footnotes, .cm-s-obsidian .cm-line.HyperMD-footnote { color: var(--footnote-color); font-size: var(--footnote-size, 0.875em); }
+.footnote-ref .footnote-link, .cm-s-obsidian span.cm-footref.cm-hmd-barelink { color: var(--footnote-ref-color); }
+.footnote-ref .footnote-link, .cm-s-obsidian.is-live-preview .cm-footref-label.is-collapsed {
+  background-color: var(--footnote-ref-background);
+  border-radius: var(--footnote-ref-radius);
+  padding: var(--footnote-ref-padding-y) var(--footnote-ref-padding-x);
+}
+.workspace-split.mod-root, .workspace-leaf-content, .modal, .mobile-navbar, .mobile-toolbar { background-color: var(--background-primary); color: var(--text-normal); }
+.workspace-drawer, .workspace-drawer-inner { background-color: var(--mobile-sidebar-background); }
+.workspace-drawer-inner { padding-top: max(8px, var(--safe-area-inset-top)); }
+.menu { background-color: var(--menu-background); padding: 6px; border-radius: var(--radius-m); }
+body.has-native-chrome.is-tablet .workspace-split.mod-root .workspace-tab-header-container .sidebar-toggle-button,
+body.has-native-chrome.is-phone :is(.view-header .mod-left-split-toggle, .view-header .view-actions, .mobile-navbar),
+body.has-native-chrome .mobile-toolbar,
+body.has-native-chrome.is-phone:not(.is-android) .workspace-drawer :is(.workspace-drawer-header, .workspace-drawer-tab-bar),
+body.is-native-sheet > .modal > .modal-header :is(.modal-setting-back-button, .modal-header-button, .modal-nav-action),
+.combobox.mod-sheet.mod-native-sheet.suggestion-container .combobox-header-close,
+body.is-sidebar-web-view.has-native-chrome.is-phone.is-android .workspace-drawer :is(.workspace-drawer-header, .workspace-drawer-tab-bar) { visibility: hidden; }
+body.has-native-chrome.is-tablet .workspace-split.mod-root .workspace-tab-header-container :is(.workspace-tab-header-new-tab, .workspace-tab-header-tab-list),
+body.has-native-chrome.is-tablet :is(.view-header-nav-buttons, .view-header .view-actions),
+.combobox.mod-sheet.mod-native-sheet.suggestion-container .menu-grabber,
+.combobox.mod-native-sheet.mod-native-search > .search-input-container { display: none; }
+body.has-native-chrome.is-phone:not(.is-android) { --view-top-inset: clamp(0px, var(--native-header-top, var(--safe-area-inset-top)), var(--safe-area-inset-top)); }
+body.has-native-chrome.is-phone:not(.is-android) .workspace-drawer .workspace-drawer-inner { padding-top: calc(var(--view-top-inset) + var(--view-header-height) + var(--size-4-2)); }
+body.is-native-sheet:not(.is-android) { --safe-area-inset-top: 0px !important; }
+body.is-native-sheet > .modal { width: 100%; height: 100%; margin: 0; border: none; border-radius: 0; box-shadow: none; }
+body.is-native-sheet.is-android.is-mobile > .modal > .modal-header { padding: var(--safe-area-inset-top) 0 0; }
+body.is-sidebar-web-view { background-color: var(--mobile-sidebar-background); }
+body.is-sidebar-web-view.has-native-chrome.is-phone:not(.is-android) .workspace-drawer .workspace-drawer-inner { padding-top: calc(var(--safe-area-inset-top) + var(--view-header-height) - var(--size-4-2)); }
+body.is-sidebar-web-view.has-native-chrome.is-phone.is-android { background-color: transparent; }
+body.is-sidebar-web-view.has-native-chrome.is-phone.is-android .workspace-drawer .workspace-drawer-inner { padding-top: calc(var(--safe-area-inset-top) + 48px); }
+.notice-container { position: fixed; top: 22px; inset-inline-end: 0; pointer-events: none; }
+.notice { display: flex; flex-direction: column; background-color: var(--notice-background); color: #fafafa; padding: 8px 12px; border-radius: var(--radius-m); }
+.notice.mod-native, .is-mobile .notice:not(.mod-native)[data-depth]:not([data-depth="0"]) { position: absolute; visibility: hidden; pointer-events: none; }
+.is-phone .notice-container { top: max(4px, var(--safe-area-inset-top)); }
+@supports (anchor-name: --notice-front) {
+  .is-mobile .notice:not(.mod-native)[data-depth="0"] { anchor-name: --notice-front; position: relative; z-index: 1; }
+  .is-mobile .notice:not(.mod-native)[data-depth]:is([data-depth="1"], [data-depth="2"]) { visibility: visible; position-anchor: --notice-front; inset: anchor(top) anchor(right) anchor(bottom) anchor(left); }
+  .is-mobile .notice:not(.mod-native)[data-depth]:is([data-depth="1"], [data-depth="2"]) > * { visibility: hidden; }
+}
+body.has-native-chrome.is-phone .notice-container { top: var(--native-notices-bottom, calc(var(--view-top-inset) + var(--view-header-height) + var(--size-4-2))); }
+</style>
+<link rel="stylesheet" href="../../theme.css">
+<style>.row { display: flex; flex-wrap: wrap; gap: 12px; } .box { width: 420px; }</style>
+</head>
+<body class="theme-light">
+<div class="row">
+  <div class="date-input-popup date-picker-popup" id="date-popup">
+    <div id="date-title">December 2026</div>
+    <div class="date-picker-weekday" id="date-weekday">Su</div>
+    <div class="date-picker-day" id="date-day">14</div>
+    <div class="date-picker-day date-picker-day-today" id="date-today">15</div>
+    <div class="date-picker-day date-picker-day-selected" id="date-selected">16</div>
+  </div>
+  <div class="date-input-popup time-picker-popup" id="time-popup">
+    <div class="time-picker-item" id="time-item">09</div>
+    <div class="time-picker-item is-selected" id="time-selected">10</div>
+  </div>
+  <div class="setting-item mod-toggle">
+    <div class="checkbox-container" id="toggle-off"></div>
+    <div class="checkbox-container is-enabled" id="toggle-on"></div>
+  </div>
+  <div class="setting-item mod-stepper">
+    <span class="stepper-value" id="stepper-value">16px</span>
+    <div class="stepper" id="stepper">
+      <button class="stepper-button" id="stepper-dec" type="button"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2"/></svg></button>
+      <button class="stepper-button" id="stepper-inc" type="button"><svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+  </div>
+</div>
+<div class="markdown-reading-view"><div class="markdown-rendered"><div class="row" id="callout-align"></div><div id="callout-palette"></div></div></div>
+<div class="row">
+  <div class="workspace-leaf-content box"><div class="markdown-reading-view"><div class="markdown-rendered">
+    <p>Inline <code id="reading-inline-code">oboro()</code><sup class="footnote-ref"><a id="reading-footnote-link" class="footnote-link" href="#fn-1">1</a></sup></p>
+    <pre id="reading-codeblock-lang" class="language-js"><code id="reading-codeblock-code">const sakura = 1;</code></pre>
+    <pre id="reading-codeblock-plain"><code>plain block</code></pre>
+    <section class="footnotes" id="reading-footnotes"><p id="fn-1">Reading footnote</p></section>
+  </div></div></div>
+  <div class="workspace-leaf-content box"><div class="markdown-source-view mod-cm6 cm-s-obsidian is-live-preview"><div class="cm-editor"><div class="cm-scroller"><div class="cm-content">
+    <div class="cm-line">
+      <span class="cm-inline-code" id="lp-inline-code">oboro()</span>
+      <span class="cm-inline-code legacy" id="legacy-inline-code">old()</span>
+      <span class="cm-inline-code cm-strong" id="lp-bold-code">boldCode()</span>
+      <span class="cm-footref cm-hmd-barelink"><span class="cm-footref-label is-collapsed" id="lp-footref">1</span></span>
+    </div>
+    <div class="cm-line HyperMD-codeblock HyperMD-codeblock-begin" id="lp-codeblock-begin">```js</div>
+    <div class="cm-line HyperMD-footnote" id="lp-footnote">Live preview footnote</div>
+  </div></div></div></div></div>
+</div>
+<div class="workspace">
+  <div class="workspace-split mod-root" id="mobile-root"><div class="workspace-tabs mod-top">
+    <div class="workspace-tab-header-container">
+      <div class="sidebar-toggle-button" id="tablet-sidebar-toggle">S</div>
+      <div class="workspace-tab-header-new-tab" id="tablet-new-tab">+</div>
+      <div class="workspace-tab-header-tab-list" id="tablet-tab-list">T</div>
+    </div>
+    <div class="workspace-leaf"><div class="workspace-leaf-content" id="mobile-leaf-content">
+      <div class="view-header"><button class="mod-left-split-toggle" id="phone-left-toggle" type="button">M</button><div class="view-header-nav-buttons" id="tablet-nav-buttons">N</div><div class="view-actions" id="mobile-view-actions">A</div></div>
+      <div class="view-content">Workspace body</div>
+    </div></div>
+  </div></div>
+  <div class="workspace-drawer mod-left mod-primary" id="mobile-drawer"><div class="workspace-drawer-inner" id="mobile-drawer-inner">
+    <div class="workspace-drawer-header" id="mobile-drawer-header">H</div>
+    <div class="workspace-drawer-tab-bar" id="mobile-drawer-tab-bar">T</div>
+    <div class="workspace-leaf-content" id="drawer-leaf-content">Sidebar item</div>
+  </div></div>
+</div>
+<div class="row"><div class="mobile-navbar" id="mobile-navbar">Navbar</div><div class="mobile-toolbar" id="mobile-toolbar">Toolbar</div><div class="menu" id="mobile-menu">Menu</div></div>
+<div class="combobox mod-sheet mod-native-sheet mod-native-search suggestion-container">
+  <div class="menu-grabber" id="combobox-grabber"></div>
+  <button class="combobox-header-close" id="combobox-close" type="button">X</button>
+  <div class="search-input-container" id="combobox-search"><input type="search" value="q"></div>
+</div>
+<div class="notice-container" id="notice-container"></div>
+<div class="modal" id="sheet-modal">
+  <div class="modal-header" id="sheet-modal-header"><button class="modal-setting-back-button" id="sheet-back-btn" type="button">B</button><button class="modal-header-button" id="sheet-header-btn" type="button">D</button><button class="modal-nav-action" id="sheet-nav-action" type="button">A</button></div>
+  <div class="modal-content">Sheet content</div>
+</div>
+<div class="modal mod-settings"><div class="modal-content"><div class="vertical-tab-content" id="sheet-settings-content">Settings tab</div></div></div>
+<script>
+const types = ['info', 'summary', 'tip', 'success', 'question', 'warning', 'fail', 'error', 'example', 'quote'];
+document.getElementById('obsidian-1162-baseline').textContent +=
+  types.map(t => `.callout[data-callout="${t}"]{--callout-color:var(--callout-${t})}`).join('');
+for (const [id, type, dir, size, title, body] of [
+  ['callout-ltr-16', 'note', 'ltr', '', 'Alpha title 16', 'Alpha body 16'],
+  ['callout-ltr-20', 'info', 'ltr', '20px', 'Alpha title 20', 'Alpha body 20'],
+  ['callout-rtl-16', 'tip', 'rtl', '', 'عنوان الملاحظة', 'محتوى الملاحظة'],
+  ['callout-rtl-20', 'warning', 'rtl', '20px', 'عنوان التنبيه', 'محتوى التنبيه'],
+]) {
+  document.getElementById('callout-align').insertAdjacentHTML('beforeend',
+    `<div class="box"><div class="callout" id="${id}" data-callout="${type}" dir="${dir}"${size ? ` style="--icon-size:${size}"` : ''}>`
+    + `<div class="callout-title"><div class="callout-icon"><svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg></div>`
+    + `<div class="callout-title-inner">${title}</div></div><div class="callout-content"><p>${body}</p></div></div></div>`);
+}
+const plain = document.getElementById('callout-ltr-16').cloneNode(true);
+plain.id = 'callout-no-icon';
+plain.dataset.calloutMetadata = 'no-icon';
+const nested = document.getElementById('callout-ltr-20').cloneNode(true);
+nested.id = 'callout-nested';
+plain.querySelector('.callout-content').append(nested);
+document.getElementById('callout-align').append(plain);
+for (const t of ['note', ...types]) {
+  document.getElementById('callout-palette').insertAdjacentHTML('beforeend', `<div class="callout" data-callout="${t}"></div>`);
+}
+const nc = document.getElementById('notice-container');
+nc.insertAdjacentHTML('beforeend', '<div class="notice mod-native" id="notice-native">Native</div>');
+for (const d of [0, 1, 2, 3]) {
+  nc.insertAdjacentHTML('beforeend', `<div class="notice" id="notice-d${d}" data-depth="${d}"><span id="notice-d${d}-child">D${d}</span></div>`);
+}
+</script>
+</body>
+</html>
